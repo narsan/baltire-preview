@@ -274,7 +274,7 @@
   const camera = () => {
     const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
     vw = r.width; vh = r.height; canvas.width = vw * d; canvas.height = vh * d;
-    const narrow = vw < 860, az = narrow ? .80 : .86, dist = 9;
+    const narrow = vw < 600, az = narrow ? .80 : .86, dist = 9;
     eye = [-Math.sin(az) * dist, 2.15, Math.cos(az) * dist];
     const f = norm(sub([0, 0, 0], eye)), s = norm(cross(f, [0, 1, 0])), u = cross(s, f);
     const view = new Float32Array([s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -dot(s, eye), -dot(u, eye), dot(f, eye), 1]);
@@ -320,7 +320,7 @@
 
   // Position = where the entrance left it, plus the page scroll, plus any drag.
   let base = 0, drag = 0, job = 0;
-  const place = () => { z = Math.max(-4, Math.min(3, base + drag - Math.min(scrollY, innerHeight) / innerHeight * (vw < 860 ? .7 : 1.6))); paint(); };
+  const place = () => { z = Math.max(-4, Math.min(3, base + drag - Math.min(scrollY, innerHeight) / innerHeight * (vw < 600 ? .7 : 1.6))); paint(); };
   const roll = (from, to, ms, ease, done) => {
     cancelAnimationFrame(job); const t0 = performance.now();
     const step = now => { const k = Math.min(1, (now - t0) / ms); base = from + (to - from) * ease(k); place(); if (k < 1) job = requestAnimationFrame(step); else done && done(); };
