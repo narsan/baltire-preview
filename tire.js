@@ -15,13 +15,16 @@
     car: { id: 0, W: .355, rim: .68,  depth: .016, words: ['BAL TIRE', '225/45 R17 94W'], lines: [[-.52, RED], [-.16, YELLOW], [.2, BLUE], [.56, GREEN]], lw: .15 },
     s01: { id: 1, W: .29,  rim: .531, depth: .029, words: ['BAL TIRE', '315/80R22.5'], lines: [[-.295, RED], [.295, YELLOW]], lw: .08 },
     d01: { id: 3, W: .29,  rim: .531, depth: .039, words: ['BAL TIRE', '315/80R22.5'], lines: [[-.27, BLUE], [.27, GREEN]], lw: .09 },
+    van: { id: 3, W: .30,  rim: .56,  depth: .034, words: ['BAL TIRE', 'BAL TIRE'], lines: [[-.27, RED], [.27, YELLOW]], lw: .09 },
     otr: { id: 2, W: .40,  rim: .42,  depth: .07,  words: ['BAL TIRE', '23.5 R25'], lines: [], lw: .1 }
   };
   // What stands on the ground for each vehicle: [tyre, x, z], and the angle it is seen from.
   const SCENES = {
     car:   { tyres: [['car', 0, 0]], az: .86, size: 1 },
     truck: { tyres: [['s01', -.60, 0], ['d01', .66, .1]], az: .56 },
-    otr:   { tyres: [['otr', 0, 0]], az: .86, size: 1.04 }
+    bus:   { tyres: [['s01', 0, 0]], az: .8, size: 1 },
+    light: { tyres: [['van', 0, 0]], az: .8, size: 1 },
+    mine:  { tyres: [['otr', 0, 0]], az: .86, size: 1.04 }
   };
 
   const NOISE = `
