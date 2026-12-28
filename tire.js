@@ -9,12 +9,12 @@
   const TAU = Math.PI * 2;
 
   // Real proportions: half width and rim radius relative to the outer radius. depth is the tread depth.
-  // s01 and d01 are Techking's Runner S01 and D01 in 315/80R22.5: 1076 mm tall, 312 mm wide, 15.5 and 21 mm of tread.
+  // s01 and d01 follow Techking's Runner S01 and D01 in 315/80R22.5: 1076 mm tall, 312 mm wide, 15.5 and 21 mm of tread.
   const [RED, YELLOW, BLUE, GREEN] = [0, 1, 2, 3];
   const TYPES = {
     car: { id: 0, W: .355, rim: .68,  depth: .016, words: ['BAL TIRE', '225/45 R17 94W'], lines: [[-.52, RED], [-.16, YELLOW], [.2, BLUE], [.56, GREEN]], lw: .15 },
-    s01: { id: 1, W: .29,  rim: .531, depth: .029, words: ['TECHKING', 'RUNNER S01', 'TECHKING', '315/80R22.5'], lines: [[-.295, RED], [.295, YELLOW]], lw: .08 },
-    d01: { id: 3, W: .29,  rim: .531, depth: .039, words: ['TECHKING', 'RUNNER D01', 'TECHKING', '315/80R22.5'], lines: [[-.27, BLUE], [.27, GREEN]], lw: .09 },
+    s01: { id: 1, W: .29,  rim: .531, depth: .029, words: ['BAL TIRE', '315/80R22.5'], lines: [[-.295, RED], [.295, YELLOW]], lw: .08 },
+    d01: { id: 3, W: .29,  rim: .531, depth: .039, words: ['BAL TIRE', '315/80R22.5'], lines: [[-.27, BLUE], [.27, GREEN]], lw: .09 },
     otr: { id: 2, W: .40,  rim: .42,  depth: .07,  words: ['BAL TIRE', '23.5 R25'], lines: [], lw: .1 }
   };
   // What stands on the ground for each vehicle: [tyre, x, z], and the angle it is seen from.

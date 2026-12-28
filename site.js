@@ -40,6 +40,48 @@
     window.showTire?.(key);
   }));
 
+  // Vehicle photos: go in on the wheel to the tyres for that vehicle, and back out. Without this script they are links to the list.
+  const garage = $('.garage');
+  if (garage) {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)'), tiles = $('.tiles', garage);
+    let from = null, busy = false;
+    const move = (tile, box, back) => {
+      if (calm.matches) return Promise.resolve();
+      const t = tile.getBoundingClientRect(), g = box.getBoundingClientRect(), p = n => parseFloat(tile.style.getPropertyValue(n)) / 100;
+      const x = t.left - g.left + t.width * p('--x'), y = t.top - g.top + t.height * p('--y');
+      const r = Math.hypot(Math.max(x, g.width - x), Math.max(y, g.height - y));
+      const wheel = box.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${r}px at ${x}px ${y}px)` }],
+        { duration: back ? 420 : 700, easing: 'cubic-bezier(.4,0,.2,1)', direction: back ? 'reverse' : 'normal', fill: 'both' });
+      if (!back) $('.close-up img', box).animate([{ scale: 1 }, {}], { duration: 1100, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      return wheel.finished.then(() => { if (back) box.hidden = true; wheel.cancel(); }, () => {});
+    };
+    $$('[data-in]', tiles).forEach(a => {
+      a.setAttribute('role', 'button');
+      a.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); a.click(); } });
+      a.addEventListener('click', async e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        if (busy || from) return;
+        busy = true; from = a;
+        const box = $('#in-' + a.dataset.in);
+        box.hidden = false; tiles.inert = true;
+        $('h3', box).focus({ preventScroll: true });
+        const top = garage.getBoundingClientRect().top;
+        if (top < 90) scrollBy({ top: top - 100, behavior: calm.matches ? 'auto' : 'smooth' });
+        await move(a, box); garage.classList.add('open'); busy = false;
+      });
+    });
+    const leave = async () => {
+      if (busy || !from) return;
+      busy = true; garage.classList.remove('open');
+      const box = $('.inside:not([hidden])', garage);
+      await move(from, box, true);
+      box.hidden = true; tiles.inert = false; from.focus({ preventScroll: true }); from = null; busy = false;
+    };
+    $$('[data-out]', garage).forEach(b => b.addEventListener('click', leave));
+    garage.addEventListener('keydown', e => { if (e.key === 'Escape') leave(); });
+  }
+
   // Drawing units per screen pixel, for the label sizes in style.css.
   const scale = new ResizeObserver(all => all.forEach(({ target: t, contentRect: c }) => { if (c.width) t.style.setProperty('--k', (t.viewBox.baseVal.width / c.width).toFixed(3)); }));
   $$('.map, .axles').forEach(s => scale.observe(s));

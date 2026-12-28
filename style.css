@@ -98,11 +98,54 @@ p { max-width: 40em; text-wrap: pretty; }
 .shot { display: flex; align-items: flex-end; justify-content: center; height: 270px; padding: 24px 16px 26px; overflow: hidden; background: radial-gradient(closest-side, rgb(23 25 27 / .34), transparent) center calc(100% - 14px) / 62% 24px no-repeat var(--floor); }
 .shot img { height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: bottom; }
 .kinds .wrap { padding-block: var(--gap); }
-/* One shared floor: the tyres stand side by side, not in separate boxes */
-.kinds ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px 0; margin-block-start: 32px; }
-.kinds a { display: block; text-decoration: none; }
-.kinds h3 { margin-block-start: 12px; text-align: center; }
-.kinds a:hover h3, .tyre:hover h3, .logos a:hover h3 { color: var(--deep); }
+/* Vehicles: five photos in one block, each with a ring in the factory stripe colours round its tyre.
+   Choosing one opens .inside over the photos, out from that wheel. */
+.garage { display: grid; margin-block-start: 32px; }
+.garage > * { grid-area: 1 / 1; min-width: 0; }
+.tiles { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 6px; border-radius: 14px; overflow: hidden; align-self: start; }
+.tiles li { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--navy); }
+.tiles .truck { grid-row: span 2; aspect-ratio: auto; }
+.garage.open .tiles { visibility: hidden; }
+.tiles a { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 20px; color: var(--white); text-decoration: none; }
+.tiles a::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgb(6 14 32 / .82), transparent 46%); }
+.tiles :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: var(--x) var(--y); transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.tiles svg { z-index: 1; fill: none; stroke-width: 11; }
+.tiles .truck svg { stroke-width: 7; }
+.tiles ellipse { stroke-dasharray: 21 79; transition: stroke-dashoffset .6s cubic-bezier(.2, .7, .2, 1); }
+.tiles ellipse:nth-child(1) { stroke: var(--red); stroke-dashoffset: 0; }
+.tiles ellipse:nth-child(2) { stroke: var(--yellow); stroke-dashoffset: -25; }
+.tiles ellipse:nth-child(3) { stroke: #1f9fee; stroke-dashoffset: -50; }
+.tiles ellipse:nth-child(4) { stroke: #2bbd77; stroke-dashoffset: -75; }
+.tiles h3, .tiles span { position: relative; z-index: 2; }
+.tiles h3 { line-height: 1.6; }
+.tiles .truck h3 { font-size: var(--h2); font-weight: 900; }
+.tiles span { font-size: var(--small); line-height: 1.6; }
+.tiles .truck span { font-size: var(--text); }
+.tiles a:is(:hover, :focus-visible) :is(img, svg) { transform: scale(1.06); }
+.tiles a:is(:hover, :focus-visible) ellipse:nth-child(1) { stroke-dashoffset: -25; }
+.tiles a:is(:hover, :focus-visible) ellipse:nth-child(2) { stroke-dashoffset: -50; }
+.tiles a:is(:hover, :focus-visible) ellipse:nth-child(3) { stroke-dashoffset: -75; }
+.tiles a:is(:hover, :focus-visible) ellipse:nth-child(4) { stroke-dashoffset: -100; }
+.tiles a:focus-visible { outline: 4px solid var(--white); outline-offset: -8px; }
+.inside { position: relative; z-index: 3; display: grid; grid-template-columns: 5fr 7fr; border-radius: 14px; overflow: hidden; background: var(--floor); }
+.close-up { position: relative; overflow: hidden; background: var(--navy); }
+/* The wheel's centre sits in the middle of the frame */
+.close-up img { position: absolute; left: 50%; top: 0; width: auto; max-width: none; height: 100%; aspect-ratio: 4 / 3; transform-origin: var(--x) var(--y); translate: calc(-1 * var(--x)) calc(50% - var(--y)); scale: var(--zoom); }
+.fits { --shot: 216px; display: flex; flex-direction: column; padding: 22px 28px 26px; }
+.fits-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.fits-head h3 { font-size: var(--part); font-weight: 900; outline: none; }
+.fits .quiet { padding: 6px 16px; white-space: nowrap; }
+.fits ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-block: auto; padding-block: 12px; }
+.fits .n2 { grid-template-columns: repeat(2, minmax(0, 180px)); }
+.fits .n3 { grid-template-columns: repeat(3, minmax(0, 180px)); }
+.fits li a { display: block; text-align: center; text-decoration: none; }
+.fits .shot { height: var(--shot); padding: 8px 4px 20px; background-color: transparent; background-position: center calc(100% - 8px); }
+.fits .shot.plate { height: 110px; margin-block: calc(var(--shot) - 130px) 20px; padding: 10px; background: var(--white); align-items: center; }
+.fits h4 { margin: 6px 0 0; font-size: var(--text); line-height: 1.6; }
+.fits li p { font-size: var(--small); color: var(--soft); line-height: 1.6; }
+.fits li a:hover h4 { color: var(--deep); text-decoration: underline; text-underline-offset: 6px; }
+.fits > .btn { align-self: start; }
+.tyre:hover h3, .logos a:hover h3 { color: var(--deep); }
 .tyres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 16px; }
 .tyre { text-decoration: none; }
 .tyre h3 { margin-block-start: 12px; font-size: var(--sub); font-weight: 700; }
@@ -389,6 +432,7 @@ footer [aria-current] { color: var(--white); }
   .finder { grid-template-columns: 1fr; }
   .finder-side { position: static; max-width: 640px; }
   .tyres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fits { --shot: 170px; }
   .logos { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 860px) and (max-width: 1100px) {
@@ -433,9 +477,11 @@ footer [aria-current] { color: var(--white); }
 @media (min-width: 600px) and (max-width: 859px) {
   .hero { height: clamp(380px, 56vw, 480px); }
   .hero-text { width: 48%; }
-  .types { gap: 0 18px; }
-  .kinds .shot { height: 180px; padding-inline: 8px; }
-  .kinds h3 { padding-inline: 4px; font-size: var(--text); }
+  .types { gap: 0 14px; }
+  .types button { font-size: var(--text); }
+  .tiles a { padding: 10px 14px; }
+  .fits { --shot: 150px; padding: 16px 18px 20px; }
+  .fits ul { gap: 8px; }
   .trio img { height: 200px; }
   .trio img:nth-child(2) { height: 236px; }
   .marks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -463,8 +509,19 @@ footer [aria-current] { color: var(--white); }
   .case .lane, .joining .lane, .case .tips { grid-template-columns: minmax(0, 1fr); }
   .trio img { height: 46vw; }
   .trio img:nth-child(2) { height: 54vw; }
-  .tyres, .kinds ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kinds li:last-child { grid-column: 1 / -1; }
+  .tyres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .garage { margin-block-start: 20px; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .tiles .truck { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 4 / 3; }
+  .tiles a { padding: 8px 12px; }
+  .tiles li:not(.truck) h3 { font-size: var(--text); }
+  .tiles .truck a { padding: 14px 16px; }
+  .inside { grid-template-columns: minmax(0, 1fr); grid-template-rows: 48vw 1fr; }
+  .fits { --shot: 148px; padding: 16px 16px 20px; }
+  .fits :is(.n2, .n4) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+  .fits .n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .fits .shot.plate { height: 72px; margin-block: 48px 28px; padding: 6px; }
+  .close-up img { left: 0; top: 50%; width: 100%; height: auto; translate: calc(50% - var(--x)) calc(-1 * var(--y)); }
   .tyre-main .shot { height: 96vw; padding: 28px 24px 34px; }
   .tyre-main .shot.plate { height: 56vw; }
   #pick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block-end: 20px; }
