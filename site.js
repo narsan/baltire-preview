@@ -42,53 +42,57 @@
   // The other two roads are fetched once the page is up, so changing vehicle never waits for them.
   if (hero) addEventListener('load', () => ['car', 'otr'].forEach(k => { new Image().src = `img/road-${k}.webp`; }));
 
-  // Vehicle photos: go in on the wheel to the tyres for that vehicle, and back out. Without this script they are links to the list.
+  // Vehicles: choosing a name rolls a tyre over the photo and leaves that vehicle behind it. Without this script they are links to the list.
   const garage = $('.garage');
   if (garage) {
-    const calm = matchMedia('(prefers-reduced-motion: reduce)'), tiles = $('.tiles', garage);
-    let from = null, busy = false;
-    const move = (tile, box, back) => {
-      if (calm.matches) return Promise.resolve();
-      const t = tile.getBoundingClientRect(), g = box.getBoundingClientRect(), p = n => parseFloat(tile.style.getPropertyValue(n)) / 100;
-      const x = t.left - g.left + t.width * p('--x'), y = t.top - g.top + t.height * p('--y');
-      const r = Math.hypot(Math.max(x, g.width - x), Math.max(y, g.height - y));
-      const wheel = box.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${r}px at ${x}px ${y}px)` }],
-        { duration: back ? 420 : 700, easing: 'cubic-bezier(.4,0,.2,1)', direction: back ? 'reverse' : 'normal', fill: 'both' });
-      if (!back) $$('img, svg', tile).forEach(e => e.animate([{ transform: 'none' }, { transform: 'scale(1.7)' }], { duration: 700, easing: 'cubic-bezier(.4,0,.2,1)' }));
-      return wheel.finished.then(() => { if (back) box.hidden = true; wheel.cancel(); }, () => {});
+    const calm = matchMedia('(prefers-reduced-motion: reduce)'), stage = $('.stage', garage), roller = $('.roller', stage);
+    const tabs = $$('.names a', garage), ride = t => $('#ride-' + t.dataset.ride);
+    let on = tabs[0], turn = 0, moving = [];
+    $('.names', garage).setAttribute('role', 'tablist');
+    const mark = () => tabs.forEach(t => { t.classList.toggle('on', t === on); t.setAttribute('aria-selected', t === on); t.tabIndex = t === on ? 0 : -1; });
+    const rest = () => {
+      moving.forEach(a => a.cancel()); moving = []; roller.hidden = true;
+      tabs.forEach(t => { ride(t).classList.toggle('on', t === on); ride(t).classList.remove('next'); });
     };
-    $$('[data-in]', tiles).forEach(a => {
-      a.setAttribute('role', 'button');
-      a.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); a.click(); } });
-      a.addEventListener('click', async e => {
+    const roll = async next => {
+      const mine = ++turn, box = ride(next), photo = $('.photo', box);
+      rest(); on = next; mark();
+      if (calm.matches) return rest();
+      photo.loading = 'eager'; $('img', roller).loading = 'eager';
+      await Promise.race([Promise.all([photo.decode(), $('img', roller).decode()]).catch(() => {}), new Promise(ok => setTimeout(ok, 700))]);
+      if (mine !== turn) return;
+      // The photo's edge is always at the tyre's centre, and the tyre turns exactly as far as it travels.
+      const w = stage.clientWidth, d = photo.clientHeight, how = { duration: Math.min(1250, 650 + w * .6), easing: 'cubic-bezier(.45, .1, .35, 1)', fill: 'both' };
+      roller.style.width = roller.style.height = d + 'px'; roller.hidden = false;
+      box.classList.add('on', 'next');
+      moving = [
+        box.animate([{ clipPath: `inset(0 0 0 ${w + d / 2}px)` }, { clipPath: `inset(0 0 0 ${-d / 2}px)` }], how),
+        roller.animate([{ transform: `translateX(${w}px)` }, { transform: `translateX(${-d}px)` }], how),
+        $('img', roller).animate([{ transform: 'rotate(0rad)' }, { transform: `rotate(${-(w + d) / (d / 2)}rad)` }], how)];
+      stage.classList.remove('wait');
+      moving[0].finished.then(() => { if (mine === turn) rest(); }, () => {});
+    };
+    tabs.forEach((t, n) => {
+      t.setAttribute('role', 'tab'); t.setAttribute('aria-controls', ride(t).id); t.parentNode.setAttribute('role', 'presentation');
+      ride(t).setAttribute('role', 'tabpanel'); ride(t).setAttribute('aria-labelledby', t.id);
+      t.addEventListener('click', e => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
-        if (busy || from) return;
-        busy = true; from = a;
-        const box = $('#in-' + a.dataset.in), photo = $('.close-up img', box);
-        photo.loading = 'eager';
-        await Promise.race([photo.decode().catch(() => {}), new Promise(ok => setTimeout(ok, 600))]);
-        box.hidden = false; tiles.inert = true;
-        $('h3', box).focus({ preventScroll: true });
-        const top = garage.getBoundingClientRect().top;
-        if (top < 90) scrollBy({ top: top - 100, behavior: calm.matches ? 'auto' : 'smooth' });
-        await move(a, box); garage.classList.add('open'); busy = false;
+        if (t !== on) roll(t);
+      });
+      t.addEventListener('keydown', e => {
+        const to = { ArrowDown: n + 1, ArrowLeft: n + 1, ArrowUp: n - 1, ArrowRight: n - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (e.key === ' ') { e.preventDefault(); t.click(); }
+        if (to === undefined) return;
+        e.preventDefault(); const next = tabs[(to + tabs.length) % tabs.length]; next.focus({ preventScroll: true }); if (next !== on) roll(next);
       });
     });
-    // Near the section: fetch the inside photos. Out of view: rest the lights.
-    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); $$('.close-up img', garage).forEach(i => { i.loading = 'eager'; }); } }, { rootMargin: '300px' }).observe(garage);
-    new IntersectionObserver(([e]) => garage.classList.toggle('away', !e.isIntersecting)).observe(garage);
-    const thick = new ResizeObserver(all => all.forEach(({ target: t, contentRect: c }) => { if (c.width) t.style.setProperty('--k', Math.min(1440 / c.width, 1080 / c.height).toFixed(3)); }));
-    $$('svg', tiles).forEach(s => thick.observe(s));
-    const leave = async () => {
-      if (busy || !from) return;
-      busy = true; garage.classList.remove('open');
-      const box = $('.inside:not([hidden])', garage);
-      await move(from, box, true);
-      box.hidden = true; tiles.inert = false; from.focus({ preventScroll: true }); from = null; busy = false;
-    };
-    $$('[data-out]', garage).forEach(b => b.addEventListener('click', leave));
-    garage.addEventListener('keydown', e => { if (e.key === 'Escape') leave(); });
+    mark();
+    // The first time the section comes into view, the truck arrives the same way.
+    if (!calm.matches && stage.getBoundingClientRect().top > innerHeight) {
+      stage.classList.add('wait');
+      new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { o.disconnect(); if (!turn) roll(on); } }, { threshold: .3 }).observe(stage);
+    }
   }
 
   // Drawing units per screen pixel, for the label sizes in style.css.
