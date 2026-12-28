@@ -49,7 +49,7 @@
     const tabs = $$('.names a', garage), ride = t => $('#ride-' + t.dataset.ride);
     let on = tabs[0], turn = 0, moving = [];
     $('.names', garage).setAttribute('role', 'tablist');
-    const mark = () => tabs.forEach(t => { t.classList.toggle('on', t === on); t.setAttribute('aria-selected', t === on); t.tabIndex = t === on ? 0 : -1; });
+    const mark = () => tabs.forEach(t => { t.classList.toggle('on', t === on); t.setAttribute('aria-selected', t === on); t.tabIndex = t === on ? 0 : -1; ride(t).lastElementChild.href = on.href; }); // every button follows the chosen name, also while the tyre is still rolling
     const rest = () => {
       moving.forEach(a => a.cancel()); moving = []; roller.hidden = true;
       tabs.forEach(t => { ride(t).classList.toggle('on', t === on); ride(t).classList.remove('next'); });
