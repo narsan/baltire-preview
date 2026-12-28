@@ -62,7 +62,7 @@
       await Promise.race([Promise.all([photo.decode(), $('img', roller).decode()]).catch(() => {}), new Promise(ok => setTimeout(ok, 700))]);
       if (mine !== turn) return;
       // The photo's edge is always at the tyre's centre, and the tyre turns exactly as far as it travels.
-      const w = stage.clientWidth, d = photo.clientHeight, how = { duration: Math.min(1250, 650 + w * .6), easing: 'cubic-bezier(.45, .1, .35, 1)', fill: 'both' };
+      const w = photo.clientWidth, d = photo.clientHeight, how = { duration: Math.min(1250, 650 + w * .6), easing: 'cubic-bezier(.45, .1, .35, 1)', fill: 'both' };
       roller.style.width = roller.style.height = d + 'px'; roller.hidden = false;
       box.classList.add('on', 'next');
       moving = [
@@ -247,7 +247,7 @@
         <g class="d-w">${line(x0, 440, x0 + W, 440, C.w)}${pill(fx, 440, fa(w), C.w)}</g>
         <g class="d-a">${line(cx, cy + ri, cx, base, C.a)}${pill(cx, cy + ri + wall / 2, fa(Math.round(side)), C.a)}</g>
         <g class="d-r">${line(cx - ri, cy, cx + ri, cy, C.r)}${pill(cx, cy, `${fa(r)} اینچ`, C.r)}</g>`;
-      const say = { w: `عرض تایر ${mm(w)} است.`, a: `ارتفاع دیواره ${fa(a)} درصد پهناست؛ یعنی ${mm(side)}.`, r: `قطر رینگ ${fa(r)} اینچ است و باید با رینگ خودرو یکی باشد.` };
+      const say = { w: mm(w), a: `${fa(a)} درصد پهنا، ${mm(side)}`, r: `${fa(r)} اینچ، برابر رینگ خودرو` };
       $$('.dim', calc).forEach(d => { $('p', d).textContent = say[d.dataset.dim]; });
       $('#mine').textContent = `${w}/${a}R${r}`;
     };

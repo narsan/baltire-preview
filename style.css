@@ -99,40 +99,28 @@ p { max-width: 40em; text-wrap: pretty; }
 .shot { display: flex; align-items: flex-end; justify-content: center; height: 270px; padding: 24px 16px 26px; overflow: hidden; background: radial-gradient(closest-side, rgb(23 25 27 / .34), transparent) center calc(100% - 14px) / 62% 24px no-repeat var(--floor); }
 .shot img { height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: bottom; }
 .kinds .wrap { padding-block: var(--gap); }
-/* Vehicles: names beside one wide photo, with the tyres for it standing below.
-   Choosing a name rolls a tyre across the photo, and the next vehicle is behind it. */
-.garage { display: grid; grid-template-columns: 300px minmax(0, 1fr); margin-block-start: 32px; border-radius: 14px; overflow: hidden; background: var(--navy); }
-.names { position: relative; z-index: 2; display: grid; grid-auto-rows: 1fr; }
-.names a { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 10px 28px; color: var(--white); font-size: var(--part); font-weight: 700; line-height: 1.5; text-decoration: none; transition: background .2s; }
-.names span { font-size: var(--text); font-weight: 400; }
-.names a:hover { background: rgb(255 255 255 / .1); }
-.names a.on { background: var(--deep); font-weight: 900; }
-.names a:focus-visible { outline: 3px solid var(--white); outline-offset: -7px; }
-.stage { position: relative; display: grid; overflow: hidden; background: var(--floor); }
-.ride { grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0; visibility: hidden; background: var(--floor); }
+/* Vehicles: the names in large type beside one photo, and one button. Choosing a name rolls a tyre across the photo,
+   and the next vehicle is behind it. */
+.garage { --names: 27%; display: grid; margin-block-start: 28px; }
+.names { grid-area: 1 / 1; z-index: 3; align-self: start; justify-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(4px, 1.4vw, 22px); }
+.names a { display: inline-block; border-block-end: 6px solid transparent; font-size: 1.75rem; font-weight: 700; line-height: 1.5; color: #6b757b; text-decoration: none; white-space: nowrap; }
+.names a:hover { color: var(--rubber); }
+.names a.on { border-color: var(--blue); color: var(--rubber); font-weight: 900; }
+.stage { grid-area: 1 / 1; position: relative; display: grid; overflow: hidden; }
+.ride { grid-area: 1 / 1; position: relative; min-width: 0; visibility: hidden; background: var(--white); }
 .ride.on { visibility: visible; }
 .ride.next { z-index: 1; }
 .stage.wait .ride { visibility: hidden; }
-.photo { width: 100%; height: auto; aspect-ratio: 2.3; object-fit: cover; background: var(--navy); }
-.roller { position: absolute; z-index: 2; top: 0; left: 0; }
+.ride .btn { position: absolute; inset: auto 0 0 auto; }
+.photo, .track { width: calc(100% - var(--names)); aspect-ratio: 2; }
+.photo { height: auto; margin-inline-start: var(--names); object-fit: cover; background: var(--navy); }
+.track { position: absolute; z-index: 2; inset: 0 auto auto 0; overflow: hidden; pointer-events: none; }
+.roller { position: absolute; top: 0; left: 0; }
 .roller img { width: 100%; height: 100%; }
-.roller::after { content: ""; position: absolute; z-index: -1; inset: auto 12% -3%; height: 7%; border-radius: 50%; background: rgb(6 14 32 / .55); filter: blur(8px); }
-.fits { --shot: 134px; flex: 1; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; align-items: center; padding: 18px 28px 20px; }
-.say .btn { margin-block-start: 14px; padding-inline: 18px; }
-.fits ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.fits li a { display: block; text-align: center; text-decoration: none; }
-.fits .shot { height: var(--shot); padding: 6px 4px 16px; background-color: transparent; background-position: center calc(100% - 5px); }
-.fits .shot.plate { height: 84px; margin-block: calc(var(--shot) - 100px) 16px; padding: 8px; background: var(--white); align-items: center; }
-.fits h3 { margin: 4px 0 0; font-size: var(--text); line-height: 1.6; }
-.fits li p { font-size: var(--small); color: var(--soft); line-height: 1.6; }
-.fits li a:hover h3 { color: var(--deep); text-decoration: underline; text-underline-offset: 6px; }
-.fits li a:hover .shot:not(.plate) img { transform: translateY(-6px); }
-.fits .shot img { transition: transform .25s; }
 .tyre:hover h3, .logos a:hover h3 { color: var(--deep); }
 .tyres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 16px; }
 .tyre { text-decoration: none; }
 .tyre h3 { margin-block-start: 12px; font-size: var(--sub); font-weight: 700; }
-.tyre small { font-size: var(--small); font-weight: 400; color: var(--soft); margin-inline-start: 6px; }
 .tyre p { color: var(--soft); line-height: 1.75; }
 
 /* Map */
@@ -142,7 +130,6 @@ p { max-width: 40em; text-wrap: pretty; }
 .net-card .dealer { display: block; padding-block: 0 20px; border: 0; }
 .net-card .dealer + .dealer h3 { display: none; }
 .net-card h3 { font-size: var(--part); font-weight: 700; color: #b3231a; }
-.net-card .ways { margin-block-start: 6px; }
 .map { width: 100%; height: auto; overflow: visible; }
 .map .land { fill: #d9e1e5; }
 .map pattern path { fill: #cbd4d9; }
@@ -158,11 +145,11 @@ p { max-width: 40em; text-wrap: pretty; }
 .map a:focus-visible .dot { stroke: var(--rubber); stroke-width: 4; }
 
 /* Dealer rows */
-.dealer { display: grid; grid-template-columns: 5.6rem 1fr 13.6rem; gap: 4px 20px; padding-block: 20px; border-block-end: 1px solid #cdd5d9; }
+.dealer { display: grid; grid-template-columns: 5.6rem 1fr auto; gap: 4px 20px; padding-block: 20px; border-block-end: 1px solid #cdd5d9; }
 .dealer .who { font-weight: 700; }
 .dealer h3 { line-height: 1.6; }
-.dealer .ways a { color: var(--deep); text-decoration: none; }
-.dealer .ways a:hover { text-decoration: underline; }
+.dealer .tel a { font-weight: 700; color: var(--deep); text-decoration: none; }
+.dealer .tel a:hover { text-decoration: underline; }
 
 
 /* Footer */
@@ -170,9 +157,8 @@ footer { background: var(--rubber); color: #c3ccd1; }
 footer .lines { background-color: var(--white); }
 footer .logo { color: var(--white); }
 .foot-about address { margin-block-start: 18px; color: var(--white); }
-footer .ways div { grid-template-columns: 4rem 1fr; }
-footer .ways dt { color: #c3ccd1; }
-footer .ways a { text-decoration: underline; }
+footer address p { padding-block: 3px; }
+footer address a { font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 footer :is(li a, .logo) { text-decoration: none; }
 footer :focus-visible { outline-color: var(--yellow); }
 
@@ -186,7 +172,9 @@ footer :focus-visible { outline-color: var(--yellow); }
 .facts { display: flex; flex-wrap: wrap; gap: 12px 44px; margin-block: 24px; }
 .facts dt { color: var(--soft); font-size: var(--small); }
 .facts dd { font-weight: 700; font-size: var(--lead); }
-.feats { margin-block-end: 32px; }
+.feats { margin-block: 18px 28px; }
+.tyre-main h1 small { margin-inline-start: 8px; font-size: var(--sub); font-weight: 400; color: var(--soft); }
+.ask-line a { font-size: var(--lead); }
 .feats li, .tips li { position: relative; padding-inline-start: 24px; padding-block: 3px; }
 .feats li::before, .tips li::before { content: ""; position: absolute; inset-inline-start: 0; top: 1em; width: 12px; height: 4px; background: var(--blue); }
 .crumbs + * { margin: 0; }
@@ -226,7 +214,7 @@ select { appearance: none; width: 100%; cursor: pointer; background: var(--white
 .search { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .search label { font-weight: 700; }
 .search input, .search select { width: 100%; font-weight: 400; }
-#count { margin-block-start: 16px; font-weight: 700; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #clear { margin-block-start: 20px; }
 #none { padding-block-start: 8px; }
 .after { margin-block-start: 24px; }
@@ -250,8 +238,6 @@ textarea { font: inherit; resize: vertical; }
 .makers .wrap { padding-block: var(--gap); }
 .logos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-block-start: 32px; }
 .logos a { display: block; text-decoration: none; }
-.logos p { color: var(--soft); }
-.logos h3 { margin-block-start: 12px; }
 .plate { display: grid; place-items: center; height: 150px; padding: 16px 22px; border: 1px solid #cdd5d9; }
 .plate img { max-height: 118px; width: auto; }
 .plate.fenix { background: #1c1b18; border-color: #1c1b18; }
@@ -314,6 +300,7 @@ textarea { font: inherit; resize: vertical; }
 .case .tips { margin-block-end: 26px; }
 .case > p:not(.more) { margin-block-end: 22px; }
 .more { margin-block-start: 18px; }
+.joining .more { margin-block: 0 20px; }
 .joining { padding-block: 44px var(--gap); }
 
 /* Questions under a tyre: the question leads, the answer follows beside Bal Tire's mark */
@@ -384,7 +371,7 @@ dialog .talk-head { flex-wrap: nowrap; }
 .after-sale { background: #f2f5f7; }
 .after-sale .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px 40px; padding-block: 40px; }
 .after-sale h2 { font-size: var(--part); }
-.scene-text .btn { margin-block-start: 20px; }
+.scene-text .btn { margin-block-start: 12px; }
 
 .size { background: var(--floor); }
 .size .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px clamp(28px, 5vw, 88px); align-items: center; padding-block: 8px var(--gap); }
@@ -412,11 +399,7 @@ footer [aria-current] { color: var(--white); }
   .js .burger { order: 1; }
 }
 @media (max-width: 1080px) {
-  .garage { grid-template-columns: 230px minmax(0, 1fr); }
-  .names a { padding-inline: 20px; font-size: var(--sub); }
-  .fits { --shot: 124px; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 20px 18px; }
-  .say { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; }
-  .say .btn { flex: none; margin: 0; }
+  .names a { font-size: 1.25rem; border-block-end-width: 5px; }
   .finder { grid-template-columns: 1fr; }
   .finder-side { position: static; max-width: 640px; }
   .tyres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -427,21 +410,19 @@ footer [aria-current] { color: var(--white); }
   .types { gap: 4px 20px; }
 }
 @media (max-width: 859px) {
-  /* The names go above the photo: truck and bus tyres first, across the full width */
-  .garage { grid-template-columns: minmax(0, 1fr); }
-  .names { grid-template-columns: 1fr 1fr; gap: 1px; background: rgb(255 255 255 / .22); }
-  .names li { background: var(--navy); }
-  .names li:first-child { grid-column: 1 / -1; }
-  .names a { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; padding: 10px 16px; font-size: var(--lead); }
-  .names li:not(:first-child) a { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
-  .names li:first-child a { align-items: center; }
-  .names span { font-size: var(--small); }
+  /* The names go above the photo, as many to a line as fit */
+  .garage { --names: 0px; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+  .stage { grid-row: 2; }
+  .names { flex-flow: row wrap; gap: 2px 22px; }
+  .names a { padding-block: 7px 2px; }
+  .ride .btn { position: static; margin-block-start: 18px; }
   /* Room for a finger: links that stand alone are at least 44px tall */
   .logo { min-height: 44px; }
-  .ways a, .crumbs a { display: inline-block; padding-block: 10px; margin-block: -8px; }
+  .ways a, .tel a, .crumbs a { display: inline-block; padding-block: 10px; margin-block: -8px; }
   .crumbs li { padding-block: 4px; }
   .big-call { padding-block: 6px; }
   footer li a { padding-block: 9px; }
+  footer address a { display: inline-block; padding-block: 8px; margin-block: -4px; }
   footer nav ul { gap: 0 40px; }
   .found button { min-height: 44px; }
   html { scroll-padding-top: 80px; }
@@ -490,14 +471,7 @@ footer [aria-current] { color: var(--white); }
   .tabs a { flex: 1; padding: 12px 6px; text-align: center; }
 }
 @media (max-width: 599px) {
-  .garage { margin-block-start: 20px; }
-  .photo { aspect-ratio: 1.8; }
-  .fits { --shot: 104px; padding: 14px 12px 16px; }
-  .fits ul { gap: 6px; }
-  .fits h3 { font-size: var(--small); }
-  .fits .shot.plate { height: 52px; margin-block: 36px 16px; padding: 4px; }
-  .say { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .names a { padding-inline: 12px; font-size: var(--text); }
+  .garage { margin-block-start: 16px; }
   .tyre-main { grid-template-columns: minmax(0, 1fr); }
   #pick select { padding-inline: 12px 34px; background-position: left 12px center; }
   .hero { height: auto; }
