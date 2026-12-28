@@ -10,7 +10,7 @@
 /* Blue is the mark's own; with red, yellow and green it makes the paint lines factories stripe across new treads. */
 :root {
   --red: #e23b2e; --yellow: #ffc91f; --blue: #0081cc; --deep: #006aa8; --green: #1f9d61;
-  --rubber: #17191b; --soft: #4d565c; --floor: #dfe5e8; --navy: #0c2148; --white: #fff;
+  --rubber: #17191b; --soft: #4d565c; --floor: #dfe5e8; --navy: #0c2148; --white: #fff; --glow: #2fb1ff;
   --gutter: clamp(20px, 4.5vw, 72px); --gap: clamp(48px, 6vw, 88px);
   /* Type scale of the Sonnat design system (sonnat.design/foundation/typography): 14 16 18 20 24 32 48 */
   --small: .875rem; --text: 1rem; --lead: 1.125rem; --sub: 1.25rem; --part: 1.5rem; --h2: 2rem; --h1: 3rem;
@@ -69,10 +69,11 @@ p { max-width: 40em; text-wrap: pretty; }
 
 /* Hero: each vehicle has its own blurred road: freeway at nightfall, city street, quarry (drawn by roads.py) */
 .hero { position: relative; overflow: hidden; background: var(--navy); height: clamp(540px, calc(100svh - 170px), 760px); }
-.scene { position: absolute; inset: 0; background: var(--floor) url(img/road-car.webp) 50% 0 / cover; }
+.scene { position: absolute; inset: 0; background: url(img/road-car.webp) 50% 0 / cover, var(--floor) url(data:image/webp;base64,UklGRgYCAABXRUJQVlA4IPoBAADwFwCdASrIAF4APt1gpU0opaOiLltqyRAbiWcA0cMRntOrqxwpZFuqVQqfAqKcVmXHWzuUK5WbaRQ8EZiqatwrmGqbCI3ClCOzl5Vg39A7zYQABYJ3MSKIZcU3Pi5Sq9kpGmwJu2DE6Pnh/6Ku0zYHiwP4zro0ou1VCSsf/+ApQRhzaLmLM8zEPIlR1/XZ9y/oZDv7KWSExpDijKfADm5RI7gqpWiSGNYb1LPul6H6EcHM/qeNHi6Z6z1DbpjGh/YtQmrg+XCkoAD+53TCpWnPAbiGlhyPsmL04mzPEd3nCDCj2A0Ulmosc5rDd/VxDfdHVagsQzFsmsY15eGAD4ZR/BIUKzCFCSLGvLwX31zn22hXdwmWJawCvfQvbbOGLTWpMowEGcWnkwVNWvRCEBIgNHyMtTGh0GpfIFH/WMye9FxgZ1Z7DIxbVwSSBmvQnl2iS5bzb8Cp12vEhzRMeJDxg7Q04dal4DWJ3tHpyupudUzqE5BDAEkcqeSNKZQhJvrJRTzkQVHZrRQnGD7I5kSqWM35u/dCnRzDQioGPnEFcwYzLWdmfr39ZOeQVuvU6Ph+99+PjLFx3oauSDi1tWRksRjPgYj6EoLuTaHMmWUJr2L+qBkGjy47wdCEhwGVBaWhuAAX+SHkmv3UKNoLN3FBhTsFEAAAAAAAAA==) 50% 0 / cover; }
+/* Each road also has a 1 KB copy written in here, so the ground is there before the full picture arrives */
 /* The night road is darkened behind the words so the lamps never sit under white text */
-.scene[data-scene=truck] { --side: to left; background: linear-gradient(var(--side), rgb(12 33 72 / .82) 25%, transparent 62%), var(--navy) url(img/road-truck.webp) 50% 0 / cover; }
-.scene[data-scene=otr] { background: var(--yellow) url(img/road-otr.webp) 50% 0 / cover; }
+.scene[data-scene=truck] { --side: to left; background: linear-gradient(var(--side), rgb(12 33 72 / .82) 25%, transparent 62%), url(img/road-truck.webp) 50% 0 / cover, var(--navy) url(data:image/webp;base64,UklGRgIDAABXRUJQVlA4IPYCAABQGwCdASrIAF4APt1kqU2opiimLZXbARAbiWcA0f8LaAaEr2D+K+D6q3vtuiix0b8XDCoZnbfezb50PtX5v6XhLCuX5lTdDTHnRPRZkw0nmKoQWUXQci/Rs/R3CQiX7VdR+Hf7iBi1ApQBqYToouy3PBwcfpQ5XPZretOdTEGPakad7+N1XR/DhETTa7KRV4rf39fttuPNj3Zoxv/yaNdmkGsi9rok+chX1H6xTD2QYcA5ir2LZf+14HqRUX7hmc0Xq9/yMIclULx+EEHhKmREvvP6AlGN0+Q40hmVNtVnvqEEAAD+8Fdax55V6vRlbe/Nm5+hfVBrt4tzxUqedIyGXB2Y+EW7xQSh+zTWS3SpWeh05z+Ide7fj5JMwb6Pour6v2QJB0mkELUU04leHm4b1PTnAojUrW/y19O2TLYKEhWgbJqD6PEcKwn9pAVDN6i164c/Vn26AAyUGHDzX2lP6S0+TizEurbow5jbPsJ6zGQC1yvmgXILV+W16ltiJrr/Y65h97v+JpFS3z3rQ+d+Rcrbl4yov3roOGAFtczRZfY6peYbxRaDW3DSB0nH2Y6jPk6uN1Um8X7mS+iHfbFwukOQvZodqG6ytH7fPTLLsg7kLy+wwl/1slkT6XBeLwpBGf+l5i9xagM+cUW74DGyc/vsGENNa6aEnb1R8S6FHzrKt9IbUGG7o3jeBTMgiDyY7iq0y8kHnPSlTvmjnfq82Czm1bLhegCkkO4ynVE4Rak0v4d6l4oMnWATHEAYXHBNG82GKVdM+/PwqHfT0s8xiKdjciKep9DABmKsoeaYNbTs1xl5eUTlBT8px0D2d2MVEmW7gLff5HbhfgAQY9wNPsB3FYnOzr1qqu39qdj1AiDrl2WKDKKdgTMUrFLJeaB8PvVJbgV0jdWoQWu0RL5zeQPBlQTul2SMBp1P75QM9w0HqQeCZ8jrV2EMSqW3nx/6u2Uv9Lm2ERMqg2S0kON4JWTgAAryMydLpd95MHls/gcrwtQAAA==) 50% 0 / cover; }
+.scene[data-scene=otr] { background: url(img/road-otr.webp) 50% 0 / cover, var(--yellow) url(data:image/webp;base64,UklGRpwCAABXRUJQVlA4IJACAAAwGgCdASrIAF4APt1epEyoqaetsHjMMbAbiWcG+IUEOtH9yyl6qrdG3JSRD1ym3W//NqpX+PcINcN7BV91gIjcHYy8xTt4lVx7SmcJTEg1NrgIN6CAktFjENfwTSLmv6tkp6gxf+/zS4te8Z4cxN0qJXBI4Q756D/0tsujr/0+hepwEhtz/+C0qHMBQxmOvXKAnGq1h68wBQVgZ5JoPDZS03Xmg+hNF2Zr0pUDJPtbLV8n0rnG5FMk7hJANhDpgm+9Sk/FyvAF1NUyW+PXH9e7/+IJg43fEVFoAAD+3wGC9+If/5++KvrELX4SwphKLan+0MVcV1P+oHh1OHABYSpg7g2K+gH63KBTKaBNXOBHkgSn6XB3RrhS3UYSA30KvDHNJk/5nZEsetCFx+zC39vobj/ENhkIQ/rxxuyKkhyI7agmJS9pksYefD6X00lsCyqw2kyIQJO5MZ6dGyHhNU2Uty7lhOylt8PWLOcd3/0JJC2SmSjpHeFQwhJ7KIhdH/J7/HZU4MDWgwLJ4kEASY8vTEPtytGCWVeKrmyyyO4MzPV5XZr0VA619ZTZr3eRC2ynfIXLgfbJFTx6uGrRTA6T52fu4LoGFRab355qHD9x932RMWQGES3+8q1xZqG00iE/lEx2rkDiEpuTHkwJYWXWKTolCaQoflD4nXO6OHWf5qcCqsPRF4sTe+tH/S8QSbfJ7qiK0t6HQXu2YfN7SwEP0LpzhxLEl06rIj7BqvqbxI5VcKIl6/v2TJCHZjUCKfbfy3yKn1jixgwufdy1TX5K02HdUU7/iD+G8RYzJjl58TWjUX5QMTEmfF1mLkOz0oGmhZKzFjd50VIxqHRVbRW0UT0f7m5Co4iZ+p4pQgAAAA==) 50% 0 / cover; }
 .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 .hero canvas.held { cursor: grabbing; }
 .hero-still { display: none; position: absolute; left: 8%; bottom: 6%; width: 38%; height: 86%; object-fit: contain; }
@@ -98,7 +99,7 @@ p { max-width: 40em; text-wrap: pretty; }
 .shot { display: flex; align-items: flex-end; justify-content: center; height: 270px; padding: 24px 16px 26px; overflow: hidden; background: radial-gradient(closest-side, rgb(23 25 27 / .34), transparent) center calc(100% - 14px) / 62% 24px no-repeat var(--floor); }
 .shot img { height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: bottom; }
 .kinds .wrap { padding-block: var(--gap); }
-/* Vehicles: five photos in one block, each with one thin white line on its tyre's sidewall.
+/* Vehicles: five photos in one block, each with a blue light that runs round its tyre.
    Choosing one opens .inside over the photos, out from that wheel. */
 .garage { display: grid; margin-block-start: 32px; }
 .garage > * { grid-area: 1 / 1; min-width: 0; }
@@ -110,8 +111,18 @@ p { max-width: 40em; text-wrap: pretty; }
 .tiles a::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgb(6 14 32 / .82), transparent 46%); }
 .tiles :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: var(--x) var(--y); transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
 .tiles svg { z-index: 1; }
-.tiles ellipse { fill: none; stroke: var(--white); stroke-width: 2px; vector-effect: non-scaling-stroke; transition: stroke-width .25s; }
-.tiles a:is(:hover, :focus-visible) ellipse { stroke-width: 5px; }
+/* --k: drawing units in one screen pixel, set by site.js, so the light is as thick on every photo */
+.tiles path { fill: none; stroke: var(--glow); stroke-linecap: round; stroke-width: calc(var(--w) * var(--k, 3.6) * 1px); }
+.halo { --w: 11; opacity: .22; transition: opacity .25s; }
+.line { --w: 2.5; opacity: .85; }
+.run { stroke-dasharray: var(--len) calc(100 - var(--len)); animation: lap 4.5s linear infinite; }
+.far { --len: 30; --w: 4; opacity: .55; }
+.mid { --len: 17; --w: 10; opacity: .4; }
+.tiles .near { --len: 8; --w: 4; stroke: #e6f6ff; }
+@keyframes lap { from { stroke-dashoffset: calc(var(--len) * 1px); } to { stroke-dashoffset: calc(var(--len) * 1px - 100px); } }
+.garage:is(.open, .away) .run { animation-play-state: paused; }
+.tiles a:is(:hover, :focus-visible) .halo { opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .tiles .run { display: none; } }
 .tiles h3, .tiles span { position: relative; z-index: 2; }
 .tiles h3 { line-height: 1.6; }
 .tiles .truck h3 { font-size: var(--h2); font-weight: 900; }
@@ -119,25 +130,29 @@ p { max-width: 40em; text-wrap: pretty; }
 .tiles .truck span { font-size: var(--text); }
 .tiles a:is(:hover, :focus-visible) :is(img, svg) { transform: scale(1.06); }
 .tiles a:focus-visible { outline: 4px solid var(--white); outline-offset: -8px; }
-/* Small photos: the name goes under the picture, so it never crosses the line on the tyre */
-@media (max-width: 1279px) {
+/* Small photos: the name goes under the picture, so it never crosses the light round the tyre */
+@media (max-width: 1379px) {
   .tiles li:not(.truck) { aspect-ratio: auto; }
   .tiles li:not(.truck) a { position: relative; height: 100%; padding: calc(75% + 8px) 12px 10px; }
   .tiles li:not(.truck) a::before { display: none; }
   .tiles li:not(.truck) :is(img, svg) { bottom: auto; height: auto; aspect-ratio: 4 / 3; }
   .tiles li:not(.truck) h3 { font-size: var(--text); }
 }
-@media (max-width: 359px), (min-width: 600px) and (max-width: 719px) { .tiles .truck h3 { font-size: var(--part); } }
+@media (max-width: 1023px) { .tiles .truck h3 { font-size: var(--part); } }
+@media (max-width: 359px), (min-width: 600px) and (max-width: 719px) { .tiles .truck h3 { max-width: 4.6em; font-size: var(--sub); } }
 .inside { position: relative; z-index: 3; display: grid; grid-template-columns: 5fr 7fr; border-radius: 14px; overflow: hidden; background: var(--floor); }
 .close-up { position: relative; overflow: hidden; background: var(--navy); }
-/* The wheel's centre sits in the middle of the frame */
-.close-up img { position: absolute; left: 50%; top: 0; width: auto; max-width: none; height: 100%; aspect-ratio: 4 / 3; transform-origin: var(--x) var(--y); translate: calc(-1 * var(--x)) calc(50% - var(--y)); scale: var(--zoom); }
+.close-up img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.credit { position: absolute; inset-inline: 0; bottom: 0; padding: 28px 16px 8px; background: linear-gradient(to top, rgb(6 14 32 / .8), transparent); color: var(--white); font-size: var(--small); line-height: 1.6; }
+.credit a { color: inherit; }
 .fits { --shot: 216px; display: flex; flex-direction: column; padding: 22px 28px 26px; }
 .fits h3 { font-size: var(--part); font-weight: 900; outline: none; }
-.back { position: absolute; top: 16px; inset-inline-start: 16px; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px 4px 18px; border: 0; border-radius: 8px; background: var(--white); color: var(--navy); font-weight: 700; cursor: pointer; }
-.back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+/* Solid blue with a white edge: it has to stand out on a white coach as well as on a black tyre */
+.back { position: absolute; z-index: 1; top: 16px; inset-inline-start: 16px; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 16px 4px 22px; border: 3px solid var(--white); border-radius: 10px; background: var(--deep); color: var(--white); font-size: var(--lead); font-weight: 700; cursor: pointer; box-shadow: 0 2px 14px rgb(6 14 32 / .45); }
+.back svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.back:hover { background: #00527f; }
 .back:hover svg { transform: translateX(4px); }
-.back:focus-visible { outline-color: var(--white); }
+.back:focus-visible { outline: 3px solid var(--rubber); outline-offset: 2px; }
 .fits ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-block: auto; padding-block: 12px; }
 .fits .n2 { grid-template-columns: repeat(2, minmax(0, 180px)); }
 .fits .n3 { grid-template-columns: repeat(3, minmax(0, 180px)); }
@@ -516,12 +531,11 @@ footer [aria-current] { color: var(--white); }
   .tiles { grid-template-columns: 1fr 1fr; }
   .tiles .truck { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 4 / 3; }
   .tiles .truck a { padding: 14px 16px; }
-  .inside { grid-template-columns: minmax(0, 1fr); grid-template-rows: 48vw 1fr; }
+  .inside { grid-template-columns: minmax(0, 1fr); grid-template-rows: 58vw 1fr; }
   .fits { --shot: 148px; padding: 16px 16px 20px; }
   .fits :is(.n2, .n4) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
   .fits .n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .fits .shot.plate { height: 72px; margin-block: 48px 28px; padding: 6px; }
-  .close-up img { left: 0; top: 50%; width: 100%; height: auto; translate: calc(50% - var(--x)) calc(-1 * var(--y)); }
   .tyre-main .shot { height: 96vw; padding: 28px 24px 34px; }
   .tyre-main .shot.plate { height: 56vw; }
   #pick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block-end: 20px; }

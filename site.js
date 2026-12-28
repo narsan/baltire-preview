@@ -39,6 +39,8 @@
     else scene.animate([{ clipPath: 'polygon(100% 0, 100% 0, 118% 100%, 118% 100%)' }, { clipPath: 'polygon(-18% 0, 100% 0, 118% 100%, 0 100%)' }], { duration: 750, easing: 'cubic-bezier(.3,.1,.2,1)' }).finished.then(done, done);
     window.showTire?.(key);
   }));
+  // The other two roads are fetched once the page is up, so changing vehicle never waits for them.
+  if (hero) addEventListener('load', () => ['car', 'otr'].forEach(k => { new Image().src = `img/road-${k}.webp`; }));
 
   // Vehicle photos: go in on the wheel to the tyres for that vehicle, and back out. Without this script they are links to the list.
   const garage = $('.garage');
@@ -52,7 +54,7 @@
       const r = Math.hypot(Math.max(x, g.width - x), Math.max(y, g.height - y));
       const wheel = box.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${r}px at ${x}px ${y}px)` }],
         { duration: back ? 420 : 700, easing: 'cubic-bezier(.4,0,.2,1)', direction: back ? 'reverse' : 'normal', fill: 'both' });
-      if (!back) $('.close-up img', box).animate([{ scale: 1 }, {}], { duration: 1100, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      if (!back) $$('img, svg', tile).forEach(e => e.animate([{ transform: 'none' }, { transform: 'scale(1.7)' }], { duration: 700, easing: 'cubic-bezier(.4,0,.2,1)' }));
       return wheel.finished.then(() => { if (back) box.hidden = true; wheel.cancel(); }, () => {});
     };
     $$('[data-in]', tiles).forEach(a => {
@@ -63,7 +65,9 @@
         e.preventDefault();
         if (busy || from) return;
         busy = true; from = a;
-        const box = $('#in-' + a.dataset.in);
+        const box = $('#in-' + a.dataset.in), photo = $('.close-up img', box);
+        photo.loading = 'eager';
+        await Promise.race([photo.decode().catch(() => {}), new Promise(ok => setTimeout(ok, 600))]);
         box.hidden = false; tiles.inert = true;
         $('h3', box).focus({ preventScroll: true });
         const top = garage.getBoundingClientRect().top;
@@ -71,6 +75,11 @@
         await move(a, box); garage.classList.add('open'); busy = false;
       });
     });
+    // Near the section: fetch the inside photos. Out of view: rest the lights.
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); $$('.close-up img', garage).forEach(i => { i.loading = 'eager'; }); } }, { rootMargin: '300px' }).observe(garage);
+    new IntersectionObserver(([e]) => garage.classList.toggle('away', !e.isIntersecting)).observe(garage);
+    const thick = new ResizeObserver(all => all.forEach(({ target: t, contentRect: c }) => { if (c.width) t.style.setProperty('--k', Math.min(1440 / c.width, 1080 / c.height).toFixed(3)); }));
+    $$('svg', tiles).forEach(s => thick.observe(s));
     const leave = async () => {
       if (busy || !from) return;
       busy = true; garage.classList.remove('open');
