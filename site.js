@@ -30,7 +30,7 @@
     if (hero.dataset.tire === key) return;
     hero.dataset.tire = key;
     all.forEach(x => x.setAttribute('aria-pressed', x === b));
-    $$('[data-for]', hero).forEach(p => { p.hidden = p.dataset.for !== key; });
+    $$('[data-panel]', hero).forEach(p => { p.hidden = p.dataset.panel !== key; });
     const scene = document.createElement('div');
     scene.className = 'scene'; scene.dataset.scene = key;
     old[old.length - 1].after(scene);
@@ -41,6 +41,59 @@
   }));
   // The other two roads are fetched once the page is up, so changing vehicle never waits for them.
   if (hero) addEventListener('load', () => ['car', 'otr'].forEach(k => { new Image().src = `img/road-${k}.webp`; }));
+
+  // Vehicles: choosing a name rolls a tyre over the photo and leaves that vehicle behind it. Without this script they are links to the list.
+  const garage = $('.garage');
+  if (garage) {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)'), stage = $('.stage', garage), roller = $('.roller', stage);
+    const tabs = $$('.names a', garage), ride = t => $('#ride-' + t.dataset.ride);
+    let on = tabs[0], turn = 0, moving = [];
+    $('.names', garage).setAttribute('role', 'tablist');
+    const mark = () => tabs.forEach(t => { t.classList.toggle('on', t === on); t.setAttribute('aria-selected', t === on); t.tabIndex = t === on ? 0 : -1; });
+    const rest = () => {
+      moving.forEach(a => a.cancel()); moving = []; roller.hidden = true;
+      tabs.forEach(t => { ride(t).classList.toggle('on', t === on); ride(t).classList.remove('next'); });
+    };
+    const roll = async next => {
+      const mine = ++turn, box = ride(next), photo = $('.photo', box);
+      rest(); on = next; mark();
+      if (calm.matches) return rest();
+      photo.loading = 'eager'; $('img', roller).loading = 'eager';
+      await Promise.race([Promise.all([photo.decode(), $('img', roller).decode()]).catch(() => {}), new Promise(ok => setTimeout(ok, 700))]);
+      if (mine !== turn) return;
+      // The photo's edge is always at the tyre's centre, and the tyre turns exactly as far as it travels.
+      const w = stage.clientWidth, d = photo.clientHeight, how = { duration: Math.min(1250, 650 + w * .6), easing: 'cubic-bezier(.45, .1, .35, 1)', fill: 'both' };
+      roller.style.width = roller.style.height = d + 'px'; roller.hidden = false;
+      box.classList.add('on', 'next');
+      moving = [
+        box.animate([{ clipPath: `inset(0 0 0 ${w + d / 2}px)` }, { clipPath: `inset(0 0 0 ${-d / 2}px)` }], how),
+        roller.animate([{ transform: `translateX(${w}px)` }, { transform: `translateX(${-d}px)` }], how),
+        $('img', roller).animate([{ transform: 'rotate(0rad)' }, { transform: `rotate(${-(w + d) / (d / 2)}rad)` }], how)];
+      stage.classList.remove('wait');
+      moving[0].finished.then(() => { if (mine === turn) rest(); }, () => {});
+    };
+    tabs.forEach((t, n) => {
+      t.setAttribute('role', 'tab'); t.setAttribute('aria-controls', ride(t).id); t.parentNode.setAttribute('role', 'presentation');
+      ride(t).setAttribute('role', 'tabpanel'); ride(t).setAttribute('aria-labelledby', t.id);
+      t.addEventListener('click', e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        if (t !== on) roll(t);
+      });
+      t.addEventListener('keydown', e => {
+        const to = { ArrowDown: n + 1, ArrowLeft: n + 1, ArrowUp: n - 1, ArrowRight: n - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (e.key === ' ') { e.preventDefault(); t.click(); }
+        if (to === undefined) return;
+        e.preventDefault(); const next = tabs[(to + tabs.length) % tabs.length]; next.focus({ preventScroll: true }); if (next !== on) roll(next);
+      });
+    });
+    mark();
+    // The first time the section comes into view, the truck arrives the same way.
+    if (!calm.matches && stage.getBoundingClientRect().top > innerHeight) {
+      stage.classList.add('wait');
+      new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { o.disconnect(); if (!turn) roll(on); } }, { threshold: .3 }).observe(stage);
+    }
+  }
 
   // Drawing units per screen pixel, for the label sizes in style.css.
   const scale = new ResizeObserver(all => all.forEach(({ target: t, contentRect: c }) => { if (c.width) t.style.setProperty('--k', (t.viewBox.baseVal.width / c.width).toFixed(3)); }));
@@ -65,101 +118,58 @@
 
   const list = $('#list');
   if (list) {
-    const q = $('#q'), rows = $$('.dealer', list);
+    const q = $('#q'), prov = $('#prov'), rows = $$('.dealer', list);
     const plain = s => s.replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[آأإ]/g, 'ا').replace(/[\u200c\s]+/g, ' ').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).trim();
     // city is set when a point on the map was chosen: match that city only, not addresses that mention it.
     const run = city => {
       const t = plain(q.value), digits = /^[\d\s-]{3,}$/.test(t) && t.replace(/\D/g, ''); let n = 0;
       rows.forEach(r => {
         const text = city ? r.dataset.city === city : digits ? r.dataset.tel.includes(digits) : plain(r.textContent + ' ' + r.dataset.province).includes(t);
-        r.hidden = !text;
+        r.hidden = !(text && (!prov.value || r.dataset.province === prov.value));
         if (!r.hidden) n++;
       });
-      $('#count').textContent = n && n < rows.length ? `${fa(n)} نماینده` : '';
+      $('#count').textContent = n ? `${fa(n)} نماینده` : '';
       $('#none').hidden = n > 0;
       $('#clear').hidden = n === rows.length;
       mark(city || (cities.find(a => plain(a.dataset.city) === t) || { dataset: {} }).dataset.city);
     };
-    const pick = c => { q.value = c; run(c); };
+    const pick = c => { q.value = c; prov.value = ''; run(c); };
     q.addEventListener('input', () => run());
+    prov.addEventListener('change', () => run());
     $('#clear').addEventListener('click', () => { pick(''); q.focus(); });
     onCity(pick);
     const c = new URLSearchParams(location.search).get('city');
     if (c) pick(c);
   }
 
-  // Tyre list: always one vehicle or one brand. The choice lives in the address, so it can be linked to and survives Back,
-  // and is kept for the tyre pages, whose way back leads to the same list.
-  const keep = v => { try { return v ? sessionStorage.setItem('for', v) : sessionStorage.getItem('for'); } catch { /* private window */ } };
-  const shop = $('.shop');
-  if (shop) {
-    const calm = matchMedia('(prefers-reduced-motion: reduce)'), stage = $('.stage'), roller = $('.roller'), photos = $$('.photo', stage);
-    const names = $$('.ride nav a'), cards = $$('#tyres .tyre'), parts = $$('.by-axle .axle'), title = $('h1', shop), site = document.title;
-    const brands = JSON.parse(shop.dataset.brands), ask = new URLSearchParams(location.search);
-    let on, axle = '', turn = 0, moving = [];
-
-    const list = fit => {
+  // Tyre finder: the choices live in the address, so a filtered list can be linked to and survives Back.
+  const pick = $('#pick');
+  if (pick) {
+    const cards = $$('#tyres .tyre'), keys = ['for', 'axle', 'brand'], box = k => pick.elements[k];
+    const every = Object.fromEntries(keys.map(k => [k, [...box(k).options]]));
+    const start = new URLSearchParams(location.search);
+    keys.forEach(k => { if (every[k].some(o => o.value === start.get(k))) box(k).value = start.get(k); });
+    const fits = (c, want) => want.every(([k, v]) => !v || c.dataset[k].split(' ').includes(v));
+    const run = save => {
+      const want = keys.map(k => [k, box(k).value]);
       let n = 0;
-      cards.forEach(c => { c.hidden = !fit(c.dataset); if (!c.hidden) n++; });
-      $('#found').textContent = `${title.textContent}، ${fa(n)} مدل`;
-      document.title = site.replace(/^[^|]+/, title.textContent + ' ');
+      cards.forEach(c => { c.hidden = !fits(c, want); if (!c.hidden) n++; });
+      // Offer only the axles and brands that still lead to a tyre.
+      ['axle', 'brand'].forEach(k => {
+        const rest = want.filter(p => p[0] !== k), now = box(k).value;
+        const open = every[k].filter(o => !o.value || o.value === now || cards.some(c => fits(c, [...rest, [k, o.value]])));
+        box(k).replaceChildren(...open);
+        box(k).value = now;
+        box(k).disabled = open.length < 2;
+      });
+      $('#found').textContent = n ? `${fa(n)} تایر` : 'تایری با این انتخاب‌ها نداریم.';
+      const set = want.filter(p => p[1]);
+      $('#reset').hidden = !set.length;
+      if (save) address(set.length ? '?' + new URLSearchParams(set) : location.pathname);
     };
-    const has = (words, w) => words.split(' ').includes(w);
-    const show = () => {
-      names.forEach(a => a === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
-      title.textContent = on.dataset.title;
-      const truck = on.dataset.for === 'truck';
-      if (!truck) axle = '';
-      $('.by-axle').hidden = !truck; $('#all').hidden = !axle;
-      parts.forEach(g => { g.setAttribute('aria-pressed', g.dataset.axle === axle); g.classList.toggle('on', g.dataset.axle === axle); });
-      list(c => has(c.for, on.dataset.for) && (!axle || has(c.axle, axle)));
-      keep(on.dataset.for);
-    };
-
-    const rest = () => {
-      moving.forEach(a => a.cancel()); moving = []; roller.hidden = true;
-      photos.forEach(p => { p.classList.toggle('on', p.dataset.for === on.dataset.for); p.classList.remove('next'); });
-    };
-    // A tyre rolls across and leaves the chosen vehicle behind it. It turns exactly as far as it travels.
-    const roll = async a => {
-      const mine = ++turn, photo = photos.find(p => p.dataset.for === a.dataset.for);
-      rest(); on = a; show();
-      if (calm.matches) return rest();
-      photo.loading = 'eager';
-      await Promise.race([Promise.all([photo.decode(), $('img', roller).decode()]).catch(() => {}), new Promise(ok => setTimeout(ok, 700))]);
-      if (mine !== turn) return;
-      const w = stage.clientWidth, d = stage.clientHeight, how = { duration: Math.min(1250, 650 + w * .6), easing: 'cubic-bezier(.45, .1, .35, 1)', fill: 'both' };
-      roller.style.width = roller.style.height = d + 'px'; roller.hidden = false;
-      photo.classList.add('on', 'next');
-      moving = [
-        photo.animate([{ clipPath: `inset(0 0 0 ${w + d / 2}px)` }, { clipPath: `inset(0 0 0 ${-d / 2}px)` }], how),
-        roller.animate([{ transform: `translateX(${w}px)` }, { transform: `translateX(${-d}px)` }], how),
-        $('img', roller).animate([{ transform: 'rotate(0rad)' }, { transform: `rotate(${-(w + d) / (d / 2)}rad)` }], how)];
-      moving[0].finished.then(() => { if (mine === turn) rest(); }, () => {});
-    };
-    names.forEach(a => a.addEventListener('click', e => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      if (a !== on) { address('?for=' + a.dataset.for); roll(a); }
-    }));
-    const choose = v => { axle = v === axle ? '' : v; show(); };
-    parts.forEach(g => {
-      g.addEventListener('click', () => choose(g.dataset.axle));
-      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(g.dataset.axle); } });
-    });
-    $('#all').addEventListener('click', () => { choose(''); parts[0].focus({ preventScroll: true }); });
-
-    const vehicle = names.find(a => a.dataset.for === ask.get('for')), brand = brands[ask.get('brand')];
-    if (brand && !vehicle) {
-      document.body.classList.add('by-brand');
-      title.textContent = brand;
-      list(c => c.brand === ask.get('brand'));
-    } else { on = vehicle || names[0]; show(); rest(); }
-  }
-  const back = $('[data-back]');
-  if (back) {
-    const from = keep(), all = JSON.parse(back.dataset.back);
-    if (all[from]) { back.href = back.getAttribute('href').replace(/for=.*/, 'for=' + from); back.textContent = all[from]; }
+    pick.addEventListener('change', e => { if (e.target.name === 'for') { box('axle').value = ''; box('brand').value = ''; } run(true); });
+    pick.addEventListener('reset', e => { e.preventDefault(); keys.forEach(k => { box(k).value = ''; }); run(true); box('for').focus(); });
+    run();
   }
 
   // Warranty page: one part at a time. Links to #damaged and the like open that part.

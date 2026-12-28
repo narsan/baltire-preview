@@ -72,53 +72,67 @@ p { max-width: 40em; text-wrap: pretty; }
 .scene { position: absolute; inset: 0; background: url(img/road-car.webp) 50% 0 / cover, var(--floor) url(data:image/webp;base64,UklGRgYCAABXRUJQVlA4IPoBAADwFwCdASrIAF4APt1gpU0opaOiLltqyRAbiWcA0cMRntOrqxwpZFuqVQqfAqKcVmXHWzuUK5WbaRQ8EZiqatwrmGqbCI3ClCOzl5Vg39A7zYQABYJ3MSKIZcU3Pi5Sq9kpGmwJu2DE6Pnh/6Ku0zYHiwP4zro0ou1VCSsf/+ApQRhzaLmLM8zEPIlR1/XZ9y/oZDv7KWSExpDijKfADm5RI7gqpWiSGNYb1LPul6H6EcHM/qeNHi6Z6z1DbpjGh/YtQmrg+XCkoAD+53TCpWnPAbiGlhyPsmL04mzPEd3nCDCj2A0Ulmosc5rDd/VxDfdHVagsQzFsmsY15eGAD4ZR/BIUKzCFCSLGvLwX31zn22hXdwmWJawCvfQvbbOGLTWpMowEGcWnkwVNWvRCEBIgNHyMtTGh0GpfIFH/WMye9FxgZ1Z7DIxbVwSSBmvQnl2iS5bzb8Cp12vEhzRMeJDxg7Q04dal4DWJ3tHpyupudUzqE5BDAEkcqeSNKZQhJvrJRTzkQVHZrRQnGD7I5kSqWM35u/dCnRzDQioGPnEFcwYzLWdmfr39ZOeQVuvU6Ph+99+PjLFx3oauSDi1tWRksRjPgYj6EoLuTaHMmWUJr2L+qBkGjy47wdCEhwGVBaWhuAAX+SHkmv3UKNoLN3FBhTsFEAAAAAAAAA==) 50% 0 / cover; }
 /* Each road also has a 1 KB copy written in here, so the ground is there before the full picture arrives */
 /* The night road is darkened behind the words so the lamps never sit under white text */
-.scene:is([data-scene=truck], [data-scene=bus]) { --side: to left; background: linear-gradient(var(--side), rgb(12 33 72 / .82) 25%, transparent 62%), url(img/road-truck.webp) 50% 0 / cover, var(--navy) url(data:image/webp;base64,UklGRgIDAABXRUJQVlA4IPYCAABQGwCdASrIAF4APt1kqU2opiimLZXbARAbiWcA0f8LaAaEr2D+K+D6q3vtuiix0b8XDCoZnbfezb50PtX5v6XhLCuX5lTdDTHnRPRZkw0nmKoQWUXQci/Rs/R3CQiX7VdR+Hf7iBi1ApQBqYToouy3PBwcfpQ5XPZretOdTEGPakad7+N1XR/DhETTa7KRV4rf39fttuPNj3Zoxv/yaNdmkGsi9rok+chX1H6xTD2QYcA5ir2LZf+14HqRUX7hmc0Xq9/yMIclULx+EEHhKmREvvP6AlGN0+Q40hmVNtVnvqEEAAD+8Fdax55V6vRlbe/Nm5+hfVBrt4tzxUqedIyGXB2Y+EW7xQSh+zTWS3SpWeh05z+Ide7fj5JMwb6Pour6v2QJB0mkELUU04leHm4b1PTnAojUrW/y19O2TLYKEhWgbJqD6PEcKwn9pAVDN6i164c/Vn26AAyUGHDzX2lP6S0+TizEurbow5jbPsJ6zGQC1yvmgXILV+W16ltiJrr/Y65h97v+JpFS3z3rQ+d+Rcrbl4yov3roOGAFtczRZfY6peYbxRaDW3DSB0nH2Y6jPk6uN1Um8X7mS+iHfbFwukOQvZodqG6ytH7fPTLLsg7kLy+wwl/1slkT6XBeLwpBGf+l5i9xagM+cUW74DGyc/vsGENNa6aEnb1R8S6FHzrKt9IbUGG7o3jeBTMgiDyY7iq0y8kHnPSlTvmjnfq82Czm1bLhegCkkO4ynVE4Rak0v4d6l4oMnWATHEAYXHBNG82GKVdM+/PwqHfT0s8xiKdjciKep9DABmKsoeaYNbTs1xl5eUTlBT8px0D2d2MVEmW7gLff5HbhfgAQY9wNPsB3FYnOzr1qqu39qdj1AiDrl2WKDKKdgTMUrFLJeaB8PvVJbgV0jdWoQWu0RL5zeQPBlQTul2SMBp1P75QM9w0HqQeCZ8jrV2EMSqW3nx/6u2Uv9Lm2ERMqg2S0kON4JWTgAAryMydLpd95MHls/gcrwtQAAA==) 50% 0 / cover; }
-.scene[data-scene=mine] { background: url(img/road-otr.webp) 50% 0 / cover, var(--yellow) url(data:image/webp;base64,UklGRpwCAABXRUJQVlA4IJACAAAwGgCdASrIAF4APt1epEyoqaetsHjMMbAbiWcG+IUEOtH9yyl6qrdG3JSRD1ym3W//NqpX+PcINcN7BV91gIjcHYy8xTt4lVx7SmcJTEg1NrgIN6CAktFjENfwTSLmv6tkp6gxf+/zS4te8Z4cxN0qJXBI4Q756D/0tsujr/0+hepwEhtz/+C0qHMBQxmOvXKAnGq1h68wBQVgZ5JoPDZS03Xmg+hNF2Zr0pUDJPtbLV8n0rnG5FMk7hJANhDpgm+9Sk/FyvAF1NUyW+PXH9e7/+IJg43fEVFoAAD+3wGC9+If/5++KvrELX4SwphKLan+0MVcV1P+oHh1OHABYSpg7g2K+gH63KBTKaBNXOBHkgSn6XB3RrhS3UYSA30KvDHNJk/5nZEsetCFx+zC39vobj/ENhkIQ/rxxuyKkhyI7agmJS9pksYefD6X00lsCyqw2kyIQJO5MZ6dGyHhNU2Uty7lhOylt8PWLOcd3/0JJC2SmSjpHeFQwhJ7KIhdH/J7/HZU4MDWgwLJ4kEASY8vTEPtytGCWVeKrmyyyO4MzPV5XZr0VA619ZTZr3eRC2ynfIXLgfbJFTx6uGrRTA6T52fu4LoGFRab355qHD9x932RMWQGES3+8q1xZqG00iE/lEx2rkDiEpuTHkwJYWXWKTolCaQoflD4nXO6OHWf5qcCqsPRF4sTe+tH/S8QSbfJ7qiK0t6HQXu2YfN7SwEP0LpzhxLEl06rIj7BqvqbxI5VcKIl6/v2TJCHZjUCKfbfy3yKn1jixgwufdy1TX5K02HdUU7/iD+G8RYzJjl58TWjUX5QMTEmfF1mLkOz0oGmhZKzFjd50VIxqHRVbRW0UT0f7m5Co4iZ+p4pQgAAAA==) 50% 0 / cover; }
+.scene[data-scene=truck] { --side: to left; background: linear-gradient(var(--side), rgb(12 33 72 / .82) 25%, transparent 62%), url(img/road-truck.webp) 50% 0 / cover, var(--navy) url(data:image/webp;base64,UklGRgIDAABXRUJQVlA4IPYCAABQGwCdASrIAF4APt1kqU2opiimLZXbARAbiWcA0f8LaAaEr2D+K+D6q3vtuiix0b8XDCoZnbfezb50PtX5v6XhLCuX5lTdDTHnRPRZkw0nmKoQWUXQci/Rs/R3CQiX7VdR+Hf7iBi1ApQBqYToouy3PBwcfpQ5XPZretOdTEGPakad7+N1XR/DhETTa7KRV4rf39fttuPNj3Zoxv/yaNdmkGsi9rok+chX1H6xTD2QYcA5ir2LZf+14HqRUX7hmc0Xq9/yMIclULx+EEHhKmREvvP6AlGN0+Q40hmVNtVnvqEEAAD+8Fdax55V6vRlbe/Nm5+hfVBrt4tzxUqedIyGXB2Y+EW7xQSh+zTWS3SpWeh05z+Ide7fj5JMwb6Pour6v2QJB0mkELUU04leHm4b1PTnAojUrW/y19O2TLYKEhWgbJqD6PEcKwn9pAVDN6i164c/Vn26AAyUGHDzX2lP6S0+TizEurbow5jbPsJ6zGQC1yvmgXILV+W16ltiJrr/Y65h97v+JpFS3z3rQ+d+Rcrbl4yov3roOGAFtczRZfY6peYbxRaDW3DSB0nH2Y6jPk6uN1Um8X7mS+iHfbFwukOQvZodqG6ytH7fPTLLsg7kLy+wwl/1slkT6XBeLwpBGf+l5i9xagM+cUW74DGyc/vsGENNa6aEnb1R8S6FHzrKt9IbUGG7o3jeBTMgiDyY7iq0y8kHnPSlTvmjnfq82Czm1bLhegCkkO4ynVE4Rak0v4d6l4oMnWATHEAYXHBNG82GKVdM+/PwqHfT0s8xiKdjciKep9DABmKsoeaYNbTs1xl5eUTlBT8px0D2d2MVEmW7gLff5HbhfgAQY9wNPsB3FYnOzr1qqu39qdj1AiDrl2WKDKKdgTMUrFLJeaB8PvVJbgV0jdWoQWu0RL5zeQPBlQTul2SMBp1P75QM9w0HqQeCZ8jrV2EMSqW3nx/6u2Uv9Lm2ERMqg2S0kON4JWTgAAryMydLpd95MHls/gcrwtQAAA==) 50% 0 / cover; }
+.scene[data-scene=otr] { background: url(img/road-otr.webp) 50% 0 / cover, var(--yellow) url(data:image/webp;base64,UklGRpwCAABXRUJQVlA4IJACAAAwGgCdASrIAF4APt1epEyoqaetsHjMMbAbiWcG+IUEOtH9yyl6qrdG3JSRD1ym3W//NqpX+PcINcN7BV91gIjcHYy8xTt4lVx7SmcJTEg1NrgIN6CAktFjENfwTSLmv6tkp6gxf+/zS4te8Z4cxN0qJXBI4Q756D/0tsujr/0+hepwEhtz/+C0qHMBQxmOvXKAnGq1h68wBQVgZ5JoPDZS03Xmg+hNF2Zr0pUDJPtbLV8n0rnG5FMk7hJANhDpgm+9Sk/FyvAF1NUyW+PXH9e7/+IJg43fEVFoAAD+3wGC9+If/5++KvrELX4SwphKLan+0MVcV1P+oHh1OHABYSpg7g2K+gH63KBTKaBNXOBHkgSn6XB3RrhS3UYSA30KvDHNJk/5nZEsetCFx+zC39vobj/ENhkIQ/rxxuyKkhyI7agmJS9pksYefD6X00lsCyqw2kyIQJO5MZ6dGyHhNU2Uty7lhOylt8PWLOcd3/0JJC2SmSjpHeFQwhJ7KIhdH/J7/HZU4MDWgwLJ4kEASY8vTEPtytGCWVeKrmyyyO4MzPV5XZr0VA619ZTZr3eRC2ynfIXLgfbJFTx6uGrRTA6T52fu4LoGFRab355qHD9x932RMWQGES3+8q1xZqG00iE/lEx2rkDiEpuTHkwJYWXWKTolCaQoflD4nXO6OHWf5qcCqsPRF4sTe+tH/S8QSbfJ7qiK0t6HQXu2YfN7SwEP0LpzhxLEl06rIj7BqvqbxI5VcKIl6/v2TJCHZjUCKfbfy3yKn1jixgwufdy1TX5K02HdUU7/iD+G8RYzJjl58TWjUX5QMTEmfF1mLkOz0oGmhZKzFjd50VIxqHRVbRW0UT0f7m5Co4iZ+p4pQgAAAA==) 50% 0 / cover; }
 .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 .hero canvas.held { cursor: grabbing; }
 .hero-still { display: none; position: absolute; left: 8%; bottom: 6%; width: 38%; height: 86%; object-fit: contain; }
-.hero.no-gl .hero-still { display: block; }
+.hero.no-gl[data-tire=car] [data-still=car], .hero.no-gl[data-tire=truck] [data-still=truck], .hero.no-gl[data-tire=otr] [data-still=otr] { display: block; }
 .hero.no-gl canvas { display: none; }
 .hero > .wrap { position: relative; display: flex; align-items: center; height: 100%; pointer-events: none; }
 .hero-text { width: min(47%, 600px); }
 .hero-text > * { pointer-events: auto; }
 .hero-text { color: var(--ink); --ink: var(--rubber); }
-.hero:is([data-tire=truck], [data-tire=bus]) .hero-text { --ink: var(--white); }
-.types { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-block: 22px 30px; border-block-end: 2px solid color-mix(in srgb, var(--ink) 35%, transparent); }
+.hero[data-tire=truck] .hero-text { --ink: var(--white); }
+.types { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-block: 22px 18px; border-block-end: 2px solid color-mix(in srgb, var(--ink) 35%, transparent); }
 .types button { min-height: 50px; padding: 4px 0; margin-block-end: -2px; border: 0; border-block-end: 6px solid transparent; background: none; font-size: var(--lead); font-weight: 700; cursor: pointer; }
 .types button:hover { border-color: color-mix(in srgb, var(--ink) 45%, transparent); }
 .types button[aria-pressed=true] { border-color: var(--ink); font-weight: 700; }
-.hero[data-tire=mine] .btn { background: var(--rubber); border-color: var(--rubber); }
-.hero:is([data-tire=truck], [data-tire=bus]) .btn { background: var(--white); border-color: var(--white); color: var(--navy); }
-.hero:is([data-tire=truck], [data-tire=bus]) .btn:hover { background: var(--floor); border-color: var(--floor); }
+.scene-text p { font-size: var(--lead); max-width: 27em; }
+.hero[data-tire=otr] .btn { background: var(--rubber); border-color: var(--rubber); }
+.hero[data-tire=truck] .btn { background: var(--white); border-color: var(--white); color: var(--navy); }
+.hero[data-tire=truck] .btn:hover { background: var(--floor); border-color: var(--floor); }
 .hero :focus-visible { outline-color: var(--ink); }
 
 
 /* Every tyre photo is the same height and stands on the same line */
 .shot { display: flex; align-items: flex-end; justify-content: center; height: 270px; padding: 24px 16px 26px; overflow: hidden; background: radial-gradient(closest-side, rgb(23 25 27 / .34), transparent) center calc(100% - 14px) / 62% 24px no-repeat var(--floor); }
 .shot img { height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: bottom; }
-/* Choosing a vehicle: its name in large type, its photo beside it running to the edge of the screen */
-.ride { position: relative; background: var(--navy); color: var(--white); --photo: min(62vw, 1080px); }
-.ride .wrap { display: flex; align-items: center; min-height: calc(var(--photo) / 2.15); }
-.ride li a { display: inline-block; padding-block: 5px 3px; border-block-end: 6px solid transparent; font-size: var(--h2); font-weight: 700; line-height: 1.5; color: #b9c6dc; text-decoration: none; }
-.ride li a:hover { color: var(--white); }
-.ride li a[aria-current] { color: var(--white); font-weight: 900; border-color: var(--white); }
-.ride :focus-visible { outline-color: var(--white); }
-.stage { position: absolute; inset: 0 auto 0 0; width: var(--photo); overflow: hidden; }
-.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; visibility: hidden; }
-.photo.on { visibility: visible; }
-.photo.next { z-index: 1; }
+.kinds .wrap { padding-block: var(--gap); }
+/* Vehicles: names beside one wide photo, with the tyres for it standing below.
+   Choosing a name rolls a tyre across the photo, and the next vehicle is behind it. */
+.garage { display: grid; grid-template-columns: 300px minmax(0, 1fr); margin-block-start: 32px; border-radius: 14px; overflow: hidden; background: var(--navy); }
+.names { position: relative; z-index: 2; display: grid; grid-auto-rows: 1fr; }
+.names a { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 10px 28px; color: var(--white); font-size: var(--part); font-weight: 700; line-height: 1.5; text-decoration: none; transition: background .2s; }
+.names span { font-size: var(--text); font-weight: 400; }
+.names a:hover { background: rgb(255 255 255 / .1); }
+.names a.on { background: var(--deep); font-weight: 900; }
+.names a:focus-visible { outline: 3px solid var(--white); outline-offset: -7px; }
+.stage { position: relative; display: grid; overflow: hidden; background: var(--floor); }
+.ride { grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0; visibility: hidden; background: var(--floor); }
+.ride.on { visibility: visible; }
+.ride.next { z-index: 1; }
+.stage.wait .ride { visibility: hidden; }
+.photo { width: 100%; height: auto; aspect-ratio: 2.3; object-fit: cover; background: var(--navy); }
 .roller { position: absolute; z-index: 2; top: 0; left: 0; }
 .roller img { width: 100%; height: 100%; }
-.by-brand :is(.ride, .ride + .lines) { display: none; }
-.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.tyre:hover h3 { color: var(--deep); }
-.tyres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 0; }
-/* The photos of a row join into one floor with the tyres standing on it */
+.roller::after { content: ""; position: absolute; z-index: -1; inset: auto 12% -3%; height: 7%; border-radius: 50%; background: rgb(6 14 32 / .55); filter: blur(8px); }
+.fits { --shot: 134px; flex: 1; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; align-items: center; padding: 18px 28px 20px; }
+.say .btn { margin-block-start: 14px; padding-inline: 18px; }
+.fits ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.fits li a { display: block; text-align: center; text-decoration: none; }
+.fits .shot { height: var(--shot); padding: 6px 4px 16px; background-color: transparent; background-position: center calc(100% - 5px); }
+.fits .shot.plate { height: 84px; margin-block: calc(var(--shot) - 100px) 16px; padding: 8px; background: var(--white); align-items: center; }
+.fits h3 { margin: 4px 0 0; font-size: var(--text); line-height: 1.6; }
+.fits li p { font-size: var(--small); color: var(--soft); line-height: 1.6; }
+.fits li a:hover h3 { color: var(--deep); text-decoration: underline; text-underline-offset: 6px; }
+.fits li a:hover .shot:not(.plate) img { transform: translateY(-6px); }
+.fits .shot img { transition: transform .25s; }
+.tyre:hover h3, .logos a:hover h3 { color: var(--deep); }
+.tyres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 16px; }
 .tyre { text-decoration: none; }
-.tyre h3, .tyre p { padding-inline: 16px; }
-.js body:not(.by-brand) .tyre .long, .by-brand .tyre .short, html:not(.js) .tyre .short { display: none; }
 .tyre h3 { margin-block-start: 12px; font-size: var(--sub); font-weight: 700; }
+.tyre small { font-size: var(--small); font-weight: 400; color: var(--soft); margin-inline-start: 6px; }
 .tyre p { color: var(--soft); line-height: 1.75; }
 
 /* Map */
@@ -169,15 +183,15 @@ footer :focus-visible { outline-color: var(--yellow); }
 .tyre-main { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 80px); align-items: center; padding-block: 8px var(--gap); }
 .tyre-main .shot { height: clamp(380px, 42vw, 580px); padding: 40px 36px 46px; background-position: center calc(100% - 26px); background-size: 56% 40px; }
 .use { font-size: var(--sub); font-weight: 700; }
-.facts { display: flex; flex-wrap: wrap; gap: 12px 44px; }
-.buy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-block: 22px 30px; }
+.facts { display: flex; flex-wrap: wrap; gap: 12px 44px; margin-block: 24px; }
 .facts dt { color: var(--soft); font-size: var(--small); }
 .facts dd { font-weight: 700; font-size: var(--lead); }
-.feats { margin-block: 20px 18px; }
+.feats { margin-block-end: 32px; }
 .feats li, .tips li { position: relative; padding-inline-start: 24px; padding-block: 3px; }
 .feats li::before, .tips li::before { content: ""; position: absolute; inset-inline-start: 0; top: 1em; width: 12px; height: 4px; background: var(--blue); }
 .crumbs + * { margin: 0; }
-.axles { width: 100%; max-width: 440px; }
+.fit { padding-block-end: var(--gap); }
+.axles { width: 100%; max-width: 860px; margin-block-start: 28px; }
 .axles > path { fill: #ccd6db; }
 .axles .glass { fill: #f2f5f7; }
 .axle circle { fill: #7d888e; stroke: var(--white); stroke-width: 4; }
@@ -185,6 +199,9 @@ footer :focus-visible { outline-color: var(--yellow); }
 .axle text { font-size: max(17px, 14px * var(--k, 1)); font-weight: 700; fill: var(--soft); direction: rtl; }
 .axle.on circle:not(.hub) { fill: var(--deep); }
 .axle.on text { font-weight: 700; fill: var(--deep); }
+.near { background: #f2f5f7; }
+.near .wrap { padding-block: clamp(48px, 6vw, 88px); }
+.near .tyres { margin-block: 28px 32px; }
 .size { background: var(--floor); }
 #plan { width: 100%; height: auto; overflow: visible; }
 #plan text { font-weight: 700; fill: var(--rubber); direction: rtl; }
@@ -206,9 +223,10 @@ select { appearance: none; width: 100%; cursor: pointer; background: var(--white
 .size :focus-visible { outline-color: var(--rubber); }
 .finder { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(28px, 4vw, 72px); padding-block: 56px var(--gap); align-items: start; }
 .finder-side { position: sticky; top: 100px; }
-.search { margin-block-end: 8px; }
+.search { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .search label { font-weight: 700; }
-.search input { display: block; width: 100%; }
+.search input, .search select { width: 100%; font-weight: 400; }
+#count { margin-block-start: 16px; font-weight: 700; }
 #clear { margin-block-start: 20px; }
 #none { padding-block-start: 8px; }
 .after { margin-block-start: 24px; }
@@ -232,6 +250,8 @@ textarea { font: inherit; resize: vertical; }
 .makers .wrap { padding-block: var(--gap); }
 .logos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-block-start: 32px; }
 .logos a { display: block; text-decoration: none; }
+.logos p { color: var(--soft); }
+.logos h3 { margin-block-start: 12px; }
 .plate { display: grid; place-items: center; height: 150px; padding: 16px 22px; border: 1px solid #cdd5d9; }
 .plate img { max-height: 118px; width: auto; }
 .plate.fenix { background: #1c1b18; border-color: #1c1b18; }
@@ -254,28 +274,21 @@ textarea { font: inherit; resize: vertical; }
 .title { background: var(--floor); }
 .title .wrap { padding-block: 28px 30px; }
 .title p { font-size: var(--lead); }
-.title p a, .history a, .faq a, .more a, .lane a, .buy p a, .shop-head a, #calc p a, .after a { color: var(--deep); font-weight: 700; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.title p a, .history a, .faq a, .more a, .lane a, .ask-line a, #calc p a, .after a { color: var(--deep); font-weight: 700; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 .crumbs { padding-block: 22px 18px; }
 .title .crumbs { padding-block: 0 8px; }
 .sec-head p { margin-block-start: 4px; font-size: var(--lead); color: var(--soft); }
 
 /* Tyre list */
-.shop { padding-block: 32px var(--gap); }
-.shop-head { display: flex; justify-content: space-between; align-items: center; gap: 24px 40px; margin-block-end: 28px; }
-.shop-head h1 { font-size: var(--h2); }
-.by-axle { flex: 0 1 400px; }
-.by-axle > p { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
-.by-axle .axles { max-width: none; }
-.axles rect { fill: transparent; }
-.axle[role=button] { cursor: pointer; }
-.axle[role=button]:hover circle:not(.hub) { fill: var(--deep); }
-.axle[role=button]:focus { outline: none; }
-.axle[role=button]:focus-visible circle:not(.hub) { stroke: var(--rubber); }
-.axle[role=button] text { text-decoration: underline; text-underline-offset: 6px; }
-#all { min-height: 44px; border: 0; padding: 0; background: none; color: var(--deep); text-decoration: underline; text-underline-offset: 6px; cursor: pointer; }
+.shop { padding-block: 24px var(--gap); }
+#pick p { max-width: none; }
+#pick { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)) 1fr; gap: 16px; align-items: end; margin-block-end: 32px; }
+#pick label { display: block; font-size: var(--small); color: var(--soft); }
+#pick select:disabled { opacity: .5; cursor: default; }
+.found { display: flex; justify-content: flex-end; align-items: center; gap: 20px; min-height: 48px; }
+.found p { font-weight: 700; }
+#reset { border: 0; padding: 8px 0; background: none; color: var(--deep); text-decoration: underline; text-underline-offset: 6px; cursor: pointer; }
 .shot.plate { display: grid; height: 270px; background: var(--white); border: 1px solid #cdd5d9; }
-.tyres .shot.plate { border: 0; background: var(--floor); }
-.tyres .plate img { mix-blend-mode: multiply; }
 .shot.plate img { width: min(60%, 260px); height: auto; max-height: none; }
 .tyre-main .shot.plate { height: clamp(260px, 28vw, 400px); padding: 24px; }
 
@@ -365,11 +378,13 @@ dialog .talk-head { flex-wrap: nowrap; }
 .marks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .marks .plate { height: 120px; }
 .marks .plate img { max-height: 88px; }
+.ask-line { margin-block-start: 18px; }
 
 /* Home: after buying */
 .after-sale { background: #f2f5f7; }
 .after-sale .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px 40px; padding-block: 40px; }
 .after-sale h2 { font-size: var(--part); }
+.scene-text .btn { margin-block-start: 20px; }
 
 .size { background: var(--floor); }
 .size .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px clamp(28px, 5vw, 88px); align-items: center; padding-block: 8px var(--gap); }
@@ -397,6 +412,11 @@ footer [aria-current] { color: var(--white); }
   .js .burger { order: 1; }
 }
 @media (max-width: 1080px) {
+  .garage { grid-template-columns: 230px minmax(0, 1fr); }
+  .names a { padding-inline: 20px; font-size: var(--sub); }
+  .fits { --shot: 124px; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 20px 18px; }
+  .say { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; }
+  .say .btn { flex: none; margin: 0; }
   .finder { grid-template-columns: 1fr; }
   .finder-side { position: static; max-width: 640px; }
   .tyres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -407,13 +427,15 @@ footer [aria-current] { color: var(--white); }
   .types { gap: 4px 20px; }
 }
 @media (max-width: 859px) {
-  /* The names in one row, then the photo across the full width */
-  .ride { --photo: 100%; }
-  .ride .wrap { min-height: 0; }
-  .ride nav { flex: 1; }
-  .ride ul { display: flex; justify-content: space-between; }
-  .ride li a { padding-block: 12px 4px; font-size: clamp(1rem, 4.4vw, 1.5rem); }
-  .stage { position: relative; aspect-ratio: 2; }
+  /* The names go above the photo: truck and bus tyres first, across the full width */
+  .garage { grid-template-columns: minmax(0, 1fr); }
+  .names { grid-template-columns: 1fr 1fr; gap: 1px; background: rgb(255 255 255 / .22); }
+  .names li { background: var(--navy); }
+  .names li:first-child { grid-column: 1 / -1; }
+  .names a { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; padding: 10px 16px; font-size: var(--lead); }
+  .names li:not(:first-child) a { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+  .names li:first-child a { align-items: center; }
+  .names span { font-size: var(--small); }
   /* Room for a finger: links that stand alone are at least 44px tall */
   .logo { min-height: 44px; }
   .ways a, .crumbs a { display: inline-block; padding-block: 10px; margin-block: -8px; }
@@ -421,6 +443,7 @@ footer [aria-current] { color: var(--white); }
   .big-call { padding-block: 6px; }
   footer li a { padding-block: 9px; }
   footer nav ul { gap: 0 40px; }
+  .found button { min-height: 44px; }
   html { scroll-padding-top: 80px; }
   :root { --h2: 1.5rem; --part: 1.25rem; --h1: 2rem; }
   .top .wrap { min-height: 66px; gap: 10px; }
@@ -434,6 +457,7 @@ footer [aria-current] { color: var(--white); }
   .reach .wrap { padding-block: 24px 28px; }
   .shot, .shot.plate { height: 210px; padding: 18px 12px 22px; background-position: center calc(100% - 11px); }
   .tyre-main { padding-block-start: 0; }
+  .found { flex-direction: row-reverse; justify-content: space-between; min-height: 0; }
   #calc { order: 0; }
   .case { padding-block-start: 30px; }
   .cases { min-height: 0; }
@@ -458,20 +482,26 @@ footer [aria-current] { color: var(--white); }
   .tyre-main { gap: 32px; }
   .tyre-main .shot { height: 400px; padding: 28px 20px 36px; }
   .tyre-main .shot.plate { height: 240px; }
-  .facts { gap: 10px 28px; }
+  .facts { gap: 10px 28px; margin-block: 16px; }
   .network .map, .finder-side { width: 100%; max-width: 520px; justify-self: center; }
   #plan { max-width: 480px; margin-inline: auto; }
+  #pick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .found { grid-column: 1 / -1; }
   .tabs a { flex: 1; padding: 12px 6px; text-align: center; }
 }
 @media (max-width: 599px) {
-  .shop { padding-block-start: 20px; }
-  .shop-head { flex-direction: column; align-items: stretch; gap: 8px; margin-block-end: 20px; }
-  .by-axle { flex: none; }
-  .tyre h3, .tyre p { padding-inline: 10px; }
-  .short span { display: none; }
+  .garage { margin-block-start: 20px; }
+  .photo { aspect-ratio: 1.8; }
+  .fits { --shot: 104px; padding: 14px 12px 16px; }
+  .fits ul { gap: 6px; }
+  .fits h3 { font-size: var(--small); }
+  .fits .shot.plate { height: 52px; margin-block: 36px 16px; padding: 4px; }
+  .say { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .names a { padding-inline: 12px; font-size: var(--text); }
   .tyre-main { grid-template-columns: minmax(0, 1fr); }
+  #pick select { padding-inline: 12px 34px; background-position: left 12px center; }
   .hero { height: auto; }
-  .scene:is([data-scene=truck], [data-scene=bus]) { --side: to bottom; }
+  .scene[data-scene=truck] { --side: to bottom; }
   .hero > .wrap { display: block; }
   .hero-text { width: 100%; padding-block: 24px min(100vw, 480px); }
   .types { justify-content: space-between; gap: 0 12px; margin-block-start: 14px; }
@@ -483,6 +513,8 @@ footer [aria-current] { color: var(--white); }
   .tyres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tyre-main .shot { height: 96vw; padding: 28px 24px 34px; }
   .tyre-main .shot.plate { height: 56vw; }
+  #pick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block-end: 20px; }
+  #f-for, .found { grid-column: 1 / -1; }
   .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-block-start: 16px; }
   .title:has(.tabs) .wrap { padding-block-end: 20px; }
   .tabs a { padding: 10px 6px; border-radius: 8px; text-align: center; background: rgb(255 255 255 / .55); }
@@ -490,7 +522,7 @@ footer [aria-current] { color: var(--white); }
   footer .wrap { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .dealer { grid-template-columns: 1fr; }
+  .dealer, .search { grid-template-columns: 1fr; }
   .facts { display: grid; gap: 4px; }
   .facts div { display: grid; grid-template-columns: 5.2rem 1fr; align-items: baseline; }
   .dim { grid-template-columns: 1fr 116px; }
