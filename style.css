@@ -112,16 +112,21 @@ p { max-width: 40em; text-wrap: pretty; }
 .tiles :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: var(--x) var(--y); transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
 .tiles svg { z-index: 1; }
 /* --k: drawing units in one screen pixel, set by site.js, so the light is as thick on every photo */
-.tiles path { fill: none; stroke: var(--glow); stroke-linecap: round; stroke-width: calc(var(--w) * var(--k, 3.6) * 1px); }
-.halo { --w: 11; opacity: .22; transition: opacity .25s; }
-.line { --w: 2.5; opacity: .85; }
-.run { stroke-dasharray: var(--len) calc(100 - var(--len)); animation: lap 4.5s linear infinite; }
-.far { --len: 30; --w: 4; opacity: .55; }
-.mid { --len: 17; --w: 10; opacity: .4; }
-.tiles .near { --len: 8; --w: 4; stroke: #e6f6ff; }
+.tiles ellipse { fill: none; stroke: var(--glow); stroke-width: calc(var(--w) * var(--k, 3.6) * 1px); }
+/* Four faint widths on top of each other fade out softly, like light */
+.halo { opacity: .13; transition: opacity .25s; }
+.h1 { --w: 4.5; } .h2 { --w: 8; } .h3 { --w: 12; } .h4 { --w: 17; }
+.line { --w: 1.75; opacity: .9; }
+/* The light: five arcs that end at the same point, so the tail thins out behind it */
+.run { --w: 2.5; stroke-dasharray: var(--len) calc(100 - var(--len)); animation: lap 4.5s linear infinite; }
+.r1 { --len: 32; opacity: .5; }
+.r2 { --len: 24; --w: 5; opacity: .3; }
+.r3 { --len: 16; --w: 8; opacity: .3; }
+.tiles .r4 { --len: 10; opacity: .6; stroke: #a9ddff; }
+.tiles .r5 { --len: 4; stroke: var(--white); stroke-linecap: round; }
 @keyframes lap { from { stroke-dashoffset: calc(var(--len) * 1px); } to { stroke-dashoffset: calc(var(--len) * 1px - 100px); } }
 .garage:is(.open, .away) .run { animation-play-state: paused; }
-.tiles a:is(:hover, :focus-visible) .halo { opacity: .5; }
+.tiles a:is(:hover, :focus-visible) .halo { opacity: .28; }
 @media (prefers-reduced-motion: reduce) { .tiles .run { display: none; } }
 .tiles h3, .tiles span { position: relative; z-index: 2; }
 .tiles h3 { line-height: 1.6; }
