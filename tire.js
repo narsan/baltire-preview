@@ -8,15 +8,25 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TAU = Math.PI * 2;
 
-  // Real proportions: half width and rim radius relative to the outer radius.
+  // Real proportions: half width and rim radius relative to the outer radius. depth is the tread depth.
+  // s01 and d01 are Techking's Runner S01 and D01 in 315/80R22.5: 1076 mm tall, 312 mm wide, 15.5 and 21 mm of tread.
+  const [RED, YELLOW, BLUE, GREEN] = [0, 1, 2, 3];
   const TYPES = {
-    car:   { id: 0, W: .355, rim: .68, code: '225/45 R17 94W',    spokes: 5, offs: [0, 0], size: 1 },
-    truck: { id: 1, W: .30,  rim: .545, code: '315/80 R22.5',      spokes: 10, offs: [-.30, .37], size: .9 },
-    otr:   { id: 2, W: .40,  rim: .42, code: '23.5 R25',          spokes: 0, offs: [0, 0], size: 1.04 }
+    car: { id: 0, W: .355, rim: .68,  depth: .016, words: ['BAL TIRE', '225/45 R17 94W'], lines: [[-.52, RED], [-.16, YELLOW], [.2, BLUE], [.56, GREEN]], lw: .15 },
+    s01: { id: 1, W: .29,  rim: .531, depth: .029, words: ['TECHKING', 'RUNNER S01', 'TECHKING', '315/80R22.5'], lines: [[-.295, RED], [.295, YELLOW]], lw: .08 },
+    d01: { id: 3, W: .29,  rim: .531, depth: .039, words: ['TECHKING', 'RUNNER D01', 'TECHKING', '315/80R22.5'], lines: [[-.27, BLUE], [.27, GREEN]], lw: .09 },
+    otr: { id: 2, W: .40,  rim: .42,  depth: .07,  words: ['BAL TIRE', '23.5 R25'], lines: [], lw: .1 }
+  };
+  // What stands on the ground for each vehicle: [tyre, x, z], and the angle it is seen from.
+  const SCENES = {
+    car:   { tyres: [['car', 0, 0]], az: .86, size: 1 },
+    truck: { tyres: [['s01', -.60, 0], ['d01', .66, .1]], az: .56 },
+    otr:   { tyres: [['otr', 0, 0]], az: .86, size: 1.04 }
   };
 
   const NOISE = `
   float groove(float d,float w,float s){return smoothstep(w-s,w+s,abs(d));}
+  float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
   float tread(float ang,float t,int k){
     float a=ang/6.2831853; float h=1.; float at=abs(t);
     if(k==0){
@@ -26,14 +36,36 @@
       h=min(h,mix(1.,groove(p-.5,.085,.045),smoothstep(.08,.16,at)));
       float q=fract(a*58.+.5+at*at*1.5-at*.35);
       h=min(h,mix(1.,mix(.45,1.,groove(q-.5,.035,.03)),smoothstep(.5,.54,at)));
-    }else if(k==1){
-      float z=.028*(abs(fract(a*46.)*4.-2.)-1.);
-      h=min(h,groove(at-.24-z,.045,.012));
-      h=min(h,groove(at-.66+z,.05,.012));
-      float p=fract(a*92.+t*.7);
-      h=min(h,mix(.5,1.,groove(p-.5,.08,.05)));
-      float q=fract(a*46.);
-      h=min(h,mix(1.,groove(q-.5,.10,.04),smoothstep(.86,.9,at)));
+    }else if(k==1){ // steer: four straight grooves, five ribs, hook-shaped cuts in the ribs beside the middle one
+      h=min(h,groove(at-.17,.036,.012));
+      h=min(h,groove(at-.50,.040,.012));
+      #ifdef FINE
+      float p=fract(a*56.+step(0.,t)*.5)-.5; vec2 q=vec2(at*.255,p*.112);
+      float d=min(seg(q,vec2(.128,-.030),vec2(.090,-.030)),seg(q,vec2(.090,-.030),vec2(.090,.012)));
+      d=min(d,seg(q,vec2(.090,.012),vec2(.104,.012)));
+      d=min(d,mix(1.,abs(p)*.112,step(at,.17)));
+      h=min(h,mix(.25,1.,smoothstep(.0016,.0044,d)));
+      float e=min(abs(at-.17-.05),abs(at-.50+.052)); // fine teeth along the groove edges
+      h=min(h,mix(1.,mix(.55,1.,smoothstep(.2,.34,abs(fract(a*336.)-.5))),1.-smoothstep(.010,.018,e)));
+      #endif
+    }else if(k==3){ // drive: staggered blocks with a cut in each, and deep open shoulders
+      float z=.045*(abs(fract(a*52.)*4.-2.)-1.);
+      h=min(h,groove(t-z,.032,.012));
+      h=min(h,groove(at-.32+z*sign(t),.032,.012));
+      h=min(h,groove(at-.64-z*sign(t),.034,.012));
+      float row=at<.32-z*sign(t)?0.:at<.64+z*sign(t)?1.:2.;
+      float st=row*.5+step(z,t)*.5;
+      float p=fract(a*52.+st+t*.22)-.5;
+      float w=row>1.5?mix(.06,.15,smoothstep(.64,1.05,at)):.058;
+      h=min(h,groove(abs(p)-.5,w,.035));
+      #ifdef FINE
+      if(row<1.5){
+        vec2 q=vec2((at-.16-row*.32)*.255*sign(t),p*.121);
+        float d=min(seg(q,vec2(.018,-.026),vec2(-.018,-.026)),seg(q,vec2(-.018,-.026),vec2(-.018,.022)));
+        d=min(d,min(seg(q,vec2(-.018,.022),vec2(.012,.022)),seg(q,vec2(.012,.022),vec2(.012,-.004))));
+        h=min(h,mix(.72,1.,smoothstep(.0014,.0042,d)));
+      }
+      #endif
     }else{
       float s=step(0.,t);
       float p=fract(a*21.+s*.5+at*.42);
@@ -63,6 +95,7 @@
   }`;
 
   const FS = `#version 300 es
+  #define FINE
   precision highp float; precision highp int;
   in vec3 P,N; in vec4 S; flat in float part; out vec4 o;
   uniform vec3 eye; uniform float spin,rim,W,shell,depth,spokes; uniform int kind; uniform sampler2D txt;
@@ -86,7 +119,7 @@
       float m=arm*clamp(slit,0.,1.);
       return max(max(m,1.-smoothstep(.24,.25,q)),smoothstep(.915,.925,q));
     }
-    if(kind==1){
+    if(kind==1||kind==3){
       float p=(fract(ang/6.2831853*10.)-.5)*6.2831853/10.*.66;
       return smoothstep(.088,.094,length(vec2(p,q-.66)*vec2(1.,1.)));
     }
@@ -105,7 +138,7 @@
         n=normalize(n-f*D*((hu-h)/e*T+(ht-h)/e*vec3(1.,0.,0.))*.7);
         ao=mix(1.,mix(.16,1.,h),f);
         for(int i=0;i<4;i++){float d=1.-smoothstep(lw*.46,lw*.54,abs(S.w-lines[i])); if(d>paint){paint=d;pc=cols[i];}}
-        paint*=smoothstep(.75,.95,h)*step(at,1.02)*(kind==0?1.:0.);
+        paint*=smoothstep(.75,.95,h)*step(at,1.02);
       }
       if(at>1.12){
         float v=(S.y-rim)/(.955-rim);
@@ -141,12 +174,13 @@
           float du=spokeMask(S.x+e/S.y,S.y)-spokeMask(S.x-e/S.y,S.y);
           n=normalize(n-T*du*.22);
         }
-        float bolts=kind==0?5.:10.; float br=kind==0?.15:(kind==1?.33:.62); if(kind==2)bolts=16.;
+        float bolts=kind==0?5.:10.; float br=kind==0?.15:(kind==2?.62:.33); if(kind==2)bolts=16.;
         float ba=(fract(S.x/6.2831853*bolts+.5)-.5)*6.2831853/bolts*br; float bd=length(vec2(ba,q-br));
         float bs=kind==0?.024:.026;
         ao*=mix(.3,1.,smoothstep(bs,bs*1.35,bd)); ao=max(ao,step(bd,bs*.75)*.95);
-        ao*=mix(.5,1.,smoothstep(0.,.012,abs(q-(kind==0?.095:kind==1?.22:.36))));
-        if(kind>0){ ao*=mix(.5,1.,smoothstep(0.,.015,abs(q-(kind==1?.44:.78)))); base=vec3(.78,.79,.79); rough=.7; }
+        ao*=mix(.5,1.,smoothstep(0.,.012,abs(q-(kind==0?.095:kind==2?.36:.22))));
+        if(kind>0){ ao*=mix(.5,1.,smoothstep(0.,.015,abs(q-(kind==2?.78:.44)))); base=vec3(.78,.79,.79); rough=.7; }
+        if(kind==1||kind==3) ao*=mix(.10,1.,smoothstep(.185,.20,q));
       }
       if(part>.9&&part<1.1){ ao=mix(.12,1.,smoothstep(-W*.55,-W*1.0,S.w)); }
       if(part>1.9&&part<2.1){ base=vec3(.34,.35,.36); rough=.6; ao=.42*(.85+.15*sin(S.y*420.)); if(S.y<rim*.42)ao*=.35; }
@@ -165,15 +199,15 @@
   void main(){ q=vec2(a.x*4.,mix(-5.,14.,a.y)); gl_Position=vp*vec4(q.x,-1.,q.y,1.); }`;
   const GFS = `#version 300 es
   precision highp float; in vec2 q; out vec4 o;
-  uniform vec4 lines; uniform vec3 cols[4]; uniform float lw,z,W,start; uniform int kind; uniform vec2 offs;
+  uniform vec4 lines; uniform vec3 cols[4]; uniform float lw,z,W,start,off,ink; uniform int kind;
   ${NOISE}
   void main(){
     float aa=fwidth(q.x)*.8; vec4 c=vec4(0.);
     float on=smoothstep(z-.01,z+.01,q.y)*(1.-smoothstep(start-.02,start,q.y));
-    float mid=(offs.x+offs.y)*.5; float x=q.x-(q.x<mid?offs.x:offs.y);
-    if(kind==0){ for(int i=0;i<4;i++){ float d=1.-smoothstep(lw*.5-aa,lw*.5+aa,abs(q.x-lines[i])); c=mix(c,vec4(cols[i],1.),d*on); } }
-    else { float t=x/(W*.88); c=vec4(.02,.03,.04,1.)*(kind==2?.62:.5)*tread(2.7916-q.y,t,kind)*(1.-smoothstep(1.,1.03,abs(t)))*on; }
-    vec2 e=max(abs(vec2(q.x-mid,q.y-z))-vec2(W*.62+(offs.y-offs.x)*.5,.10),0.);
+    float x=q.x-off;
+    if(kind!=0){ float t=x/(W*.88); c=vec4(.02,.03,.04,1.)*ink*tread(2.7916-q.y,t,kind)*(1.-smoothstep(1.,1.03,abs(t)))*on; }
+    for(int i=0;i<4;i++){ float d=1.-smoothstep(lw*.5-aa,lw*.5+aa,abs(x-lines[i])); c=mix(c,vec4(cols[i],1.),d*on); }
+    vec2 e=max(abs(vec2(x,q.y-z))-vec2(W*.62,.10),0.);
     float sh=.80*exp(-dot(e,e)*60.)+.20*exp(-dot(e*vec2(1.,.75),e*vec2(1.,.75))*7.);
     vec4 s=vec4(vec3(.07,.09,.11),1.)*clamp(sh,0.,.9);
     o=s+c*(1.-s.a);
@@ -226,13 +260,15 @@
     return { vao, n: idx.length };
   };
 
-  const textTexture = code => {
+  const textTexture = words => {
     const c = document.createElement('canvas'); c.width = 4096; c.height = 384;
     const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 4096, 384);
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (let i = 0; i < 2; i++) {
-      g.font = 'italic 900 250px "Arial Black", Arial, sans-serif'; g.fillText('BAL TIRE', 620 + i * 2048, 200, 960);
-      g.font = '700 150px Arial, sans-serif'; g.fillText(code, 1600 + i * 2048, 200, 800);
+    // Two words go round twice, four go round once.
+    for (let i = 0; i < 4; i++) {
+      const w = words[i % words.length], name = i % 2 === 0;
+      g.font = name ? 'italic 900 250px "Arial Black", Arial, sans-serif' : '700 150px Arial, sans-serif';
+      g.fillText(w, 620 + (i >> 1) * 2048 + (name ? 0 : 980), 200, name ? 960 : 800);
     }
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
@@ -255,10 +291,10 @@
     parts.push(lathe([[-W * .6, rim * .93], [W * .8, rim * .93]], 160, 1, () => 9, -1));
     parts.push(lathe([[W * .1, 0.001], [W * .1, rim * .86]].reverse(), 160, 2, () => 9, -1));
     parts.push(lathe([[W * .78, 0.001], [W * .78, rim]].reverse(), 80, 2, () => 9, -1));
-    const X = key === 'car' ? [-.66, -.63, -.52, -.55, -.66, -.72] : key === 'truck' ? [-.62, -.60, -.30, -.18, -.12, -.50] : [-.30, -.28, -.16, -.10, -.18, -.55];
+    const X = key === 'car' ? [-.66, -.63, -.52, -.55, -.66, -.72] : key !== 'otr' ? [-.58, -.58, -.58, -.44, -.20, -.50] : [-.30, -.28, -.16, -.10, -.18, -.55];
     const face = spline([.001, .1, .28, .5, .78, .945].map((q, i) => [W * X[i], rim * q]).reverse(), 12);
     const f = lathe(face, 480, 3, () => 9, 1);
-    return built[key] = { T, parts, face: f, tex: textTexture(T.code) };
+    return built[key] = { T, parts, face: f, tex: textTexture(T.words) };
   };
 
   const quad = gl.createVertexArray(); gl.bindVertexArray(quad);
@@ -274,14 +310,15 @@
   const camera = () => {
     const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
     vw = r.width; vh = r.height; canvas.width = vw * d; canvas.height = vh * d;
-    const narrow = vw < 600, az = narrow ? .80 : .86, dist = 9;
-    eye = [-Math.sin(az) * dist, 2.15, Math.cos(az) * dist];
+    const narrow = vw < 600, az = scene.az - (narrow ? .06 : 0), dist = scene.tyres.length > 1 ? 12 : 9;
+    eye = [-Math.sin(az) * dist, dist * .239, Math.cos(az) * dist];
     const f = norm(sub([0, 0, 0], eye)), s = norm(cross(f, [0, 1, 0])), u = cross(s, f);
     const view = new Float32Array([s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -dot(s, eye), -dot(u, eye), dot(f, eye), 1]);
     // Tyre radius in CSS pixels and where its centre sits on the canvas.
-    let R = narrow ? Math.min(vw * .40, 190) : Math.min(vh * .40, vw * .27, 400);
-    const cx = narrow ? vw * .40 : Math.max(vw * .29, R * 1.02), cy = narrow ? vh - R * 1.32 : vh * .53;
-    R *= current.T.size;
+    const pair = scene.tyres.length > 1;
+    let R = pair ? (narrow ? Math.min(vw * .345, 165) : Math.min(vh * .405, vw * .184, 345)) : narrow ? Math.min(vw * .40, 190) : Math.min(vh * .40, vw * .27, 400);
+    const cx = pair ? (narrow ? vw * .48 : Math.max(vw * .27, R * 1.42)) : narrow ? vw * .40 : Math.max(vw * .29, R * 1.02), cy = narrow ? vh - R * (pair ? 1.42 : 1.32) : vh * .53;
+    R *= scene.size || 1;
     const k = R * eye.reduce((q, x) => q + x * x, 0) ** .5, near = 1, far = 40;
     const proj = new Float32Array([2 * k / vw, 0, 0, 0, 0, 2 * k / vh, 0, 0, 1 - 2 * cx / vw, 2 * cy / vh - 1, -(far + near) / (far - near), -1, 0, 0, -2 * far * near / (far - near), 0]);
     vp = mul(proj, view);
@@ -292,28 +329,33 @@
   const srgb = ['--red', '--yellow', '--blue', '--green'].flatMap(rgb);
   const lin = srgb.map(x => x ** 2.2 * .42);
 
-  let current = build('car'), z = 0, start = 14, raf = 0;
+  // Unused stripes are parked far off the tyre.
+  const four = (T, f) => [0, 1, 2, 3].flatMap(i => f(T.lines[i]));
+  const setup = key => { const S = SCENES[key]; return { ...S, tyres: S.tyres.map(([t, x, dz]) => ({ ...build(t), x, dz })) }; };
+  let scene = setup(hero.dataset.tire), z = 0, start = 14, raf = 0;
   const draw = () => {
     raf = 0;
-    const { T, parts, face, tex } = current;
     gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const L = [-.52, -.16, .2, .56].map(x => x * T.W), lw = T.W * .15;
+    const common = (u, { T, x, dz }, cols) => {
+      gl.uniformMatrix4fv(u.vp, false, vp); gl.uniform1i(u.kind, T.id); gl.uniform1f(u.W, T.W); gl.uniform1f(u.lw, T.W * T.lw);
+      gl.uniform4fv(u.lines, four(T, l => l ? l[0] * T.W : 99)); gl.uniform3fv(u.cols, four(T, l => cols.slice((l ? l[1] : 0) * 3, (l ? l[1] : 0) * 3 + 3)));
+      gl.uniform1f(u.off, x); gl.uniform1f(u.z, z + dz);
+    };
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
-    gl.useProgram(ground.p); let u = ground.u;
-    gl.uniformMatrix4fv(u.vp, false, vp); gl.uniform4fv(u.lines, L); gl.uniform3fv(u.cols, srgb);
-    gl.uniform1f(u.lw, lw); gl.uniform1f(u.z, z); gl.uniform1f(u.W, T.W); gl.uniform1f(u.start, start); gl.uniform1i(u.kind, T.id); gl.uniform2fv(u.offs, T.offs);
-    gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.useProgram(ground.p); gl.bindVertexArray(quad);
+    for (const t of scene.tyres) {
+      common(ground.u, t, srgb); gl.uniform1f(ground.u.start, start); gl.uniform1f(ground.u.ink, t.T.id === 2 ? .62 : .5);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
-    gl.useProgram(main.p); u = main.u;
-    gl.uniformMatrix4fv(u.vp, false, vp); gl.uniform3fv(u.eye, eye); gl.uniform4fv(u.lines, L); gl.uniform3fv(u.cols, lin);
-    gl.uniform1f(u.lw, lw); gl.uniform1f(u.z, z); gl.uniform1f(u.spin, z + .35); gl.uniform1f(u.rim, T.rim); gl.uniform1f(u.W, T.W);
-    gl.uniform1f(u.depth, [.016, .024, .07][T.id]); gl.uniform1f(u.spokes, T.spokes); gl.uniform1i(u.kind, T.id);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u.txt, 0);
-    gl.uniform1f(u.shell, 0);
-    for (const off of new Set(T.offs)) {
-    gl.uniform1f(u.off, off); gl.uniform1f(u.shell, 0);
-    for (const p of [...parts, face]) { gl.bindVertexArray(p.vao); gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_INT, 0); }
-    if (T.id < 2) { gl.bindVertexArray(face.vao); for (let i = 1; i <= 12; i++) { gl.uniform1f(u.shell, i * .008); gl.drawElements(gl.TRIANGLES, face.n, gl.UNSIGNED_INT, 0); } }
+    gl.useProgram(main.p); const u = main.u;
+    gl.uniform3fv(u.eye, eye); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u.txt, 0);
+    for (const t of scene.tyres) {
+      const { T, parts, face, tex } = t;
+      common(u, t, lin); gl.uniform1f(u.spin, z + t.dz + .35); gl.uniform1f(u.rim, T.rim); gl.uniform1f(u.depth, T.depth); gl.uniform1f(u.spokes, 5);
+      gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1f(u.shell, 0);
+      for (const p of [...parts, face]) { gl.bindVertexArray(p.vao); gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_INT, 0); }
+      if (T.id !== 2) { gl.bindVertexArray(face.vao); for (let i = 1; i <= 12; i++) { gl.uniform1f(u.shell, i * .008); gl.drawElements(gl.TRIANGLES, face.n, gl.UNSIGNED_INT, 0); } }
     }
   };
   const paint = () => { raf ||= requestAnimationFrame(draw); };
@@ -330,7 +372,7 @@
 
   // site.js calls this when another vehicle is chosen.
   window.showTire = key => {
-    const set = at => { current = build(key); camera(); base = at; };
+    const set = at => { scene = setup(key); camera(); base = at; };
     drag = 0;
     if (calm) { set(0); place(); return; }
     roll(base, -4, 300, inn, () => { set(3); roll(3, 0, 1000, out); });

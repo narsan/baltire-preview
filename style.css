@@ -10,7 +10,7 @@
 /* Blue is the mark's own; with red, yellow and green it makes the paint lines factories stripe across new treads. */
 :root {
   --red: #e23b2e; --yellow: #ffc91f; --blue: #0081cc; --deep: #006aa8; --green: #1f9d61;
-  --rubber: #17191b; --soft: #4d565c; --floor: #dfe5e8; --white: #fff;
+  --rubber: #17191b; --soft: #4d565c; --floor: #dfe5e8; --navy: #0c2148; --white: #fff;
   --gutter: clamp(20px, 4.5vw, 72px); --gap: clamp(48px, 6vw, 88px);
   /* Type scale of the Sonnat design system (sonnat.design/foundation/typography): 14 16 18 20 24 32 48 */
   --small: .875rem; --text: 1rem; --lead: 1.125rem; --sub: 1.25rem; --part: 1.5rem; --h2: 2rem; --h1: 3rem;
@@ -67,11 +67,12 @@ p { max-width: 40em; text-wrap: pretty; }
 .call:hover { color: var(--deep); }
 .burger { display: none; }
 
-/* Hero: each vehicle has its own ground: showroom floor, sky over the freeway, machine yellow */
-.hero { position: relative; overflow: hidden; background: var(--floor); height: clamp(540px, calc(100svh - 170px), 760px); }
-.scene { position: absolute; inset: 0; background: var(--floor); }
-.scene[data-scene=truck] { background: #6fc1ee; }
-.scene[data-scene=otr] { background: var(--yellow); }
+/* Hero: each vehicle has its own blurred road: freeway at nightfall, city street, quarry (drawn by roads.py) */
+.hero { position: relative; overflow: hidden; background: var(--navy); height: clamp(540px, calc(100svh - 170px), 760px); }
+.scene { position: absolute; inset: 0; background: var(--floor) url(img/road-car.webp) 50% 0 / cover; }
+/* The night road is darkened behind the words so the lamps never sit under white text */
+.scene[data-scene=truck] { --side: to left; background: linear-gradient(var(--side), rgb(12 33 72 / .82) 25%, transparent 62%), var(--navy) url(img/road-truck.webp) 50% 0 / cover; }
+.scene[data-scene=otr] { background: var(--yellow) url(img/road-otr.webp) 50% 0 / cover; }
 .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 .hero canvas.held { cursor: grabbing; }
 .hero-still { display: none; position: absolute; left: 8%; bottom: 6%; width: 38%; height: 86%; object-fit: contain; }
@@ -80,13 +81,17 @@ p { max-width: 40em; text-wrap: pretty; }
 .hero > .wrap { position: relative; display: flex; align-items: center; height: 100%; pointer-events: none; }
 .hero-text { width: min(47%, 600px); }
 .hero-text > * { pointer-events: auto; }
-.types { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-block: 22px 18px; border-block-end: 2px solid rgb(23 25 27 / .3); }
+.hero-text { color: var(--ink); --ink: var(--rubber); }
+.hero[data-tire=truck] .hero-text { --ink: var(--white); }
+.types { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-block: 22px 18px; border-block-end: 2px solid color-mix(in srgb, var(--ink) 35%, transparent); }
 .types button { min-height: 50px; padding: 4px 0; margin-block-end: -2px; border: 0; border-block-end: 6px solid transparent; background: none; font-size: var(--lead); font-weight: 700; cursor: pointer; }
-.types button:hover { border-color: rgb(23 25 27 / .35); }
-.types button[aria-pressed=true] { border-color: var(--rubber); font-weight: 700; }
+.types button:hover { border-color: color-mix(in srgb, var(--ink) 45%, transparent); }
+.types button[aria-pressed=true] { border-color: var(--ink); font-weight: 700; }
 .scene-text p { font-size: var(--lead); max-width: 27em; }
-.hero:not([data-tire=car]) .btn:not(.quiet) { background: var(--rubber); border-color: var(--rubber); }
-.hero :focus-visible { outline-color: var(--rubber); }
+.hero[data-tire=otr] .btn { background: var(--rubber); border-color: var(--rubber); }
+.hero[data-tire=truck] .btn { background: var(--white); border-color: var(--white); color: var(--navy); }
+.hero[data-tire=truck] .btn:hover { background: var(--floor); border-color: var(--floor); }
+.hero :focus-visible { outline-color: var(--ink); }
 
 
 /* Every tyre photo is the same height and stands on the same line */
@@ -449,6 +454,7 @@ footer [aria-current] { color: var(--white); }
   .tyre-main { grid-template-columns: minmax(0, 1fr); }
   #pick select { padding-inline: 12px 34px; background-position: left 12px center; }
   .hero { height: auto; }
+  .scene[data-scene=truck] { --side: to bottom; }
   .hero > .wrap { display: block; }
   .hero-text { width: 100%; padding-block: 24px min(100vw, 480px); }
   .types { justify-content: space-between; gap: 0 12px; margin-block-start: 14px; }
