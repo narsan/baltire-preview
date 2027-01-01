@@ -1,5 +1,5 @@
 /* Vazirmatn in three weights. The second set covers English letters, digits and signs only and draws them at 8/9:
-   one step down the type scale (18 becomes 16), so English sits level with the Persian around it. */
+   one step down the type scale, so English sits level with the Persian around it. */
 @font-face { font-family: Vazirmatn; font-weight: 400; font-display: swap; src: url(fonts/Vazirmatn-Regular.woff2) format("woff2"); }
 @font-face { font-family: Vazirmatn; font-weight: 700; font-display: swap; src: url(fonts/Vazirmatn-Bold.woff2) format("woff2"); }
 @font-face { font-family: Vazirmatn; font-weight: 900; font-display: swap; src: url(fonts/Vazirmatn-Black.woff2) format("woff2"); }
@@ -11,13 +11,14 @@
 :root {
   --red: #e23b2e; --yellow: #ffc91f; --blue: #0081cc; --deep: #006aa8; --green: #1f9d61;
   --rubber: #17191b; --soft: #4d565c; --floor: #dfe5e8; --navy: #0c2148; --white: #fff;
-  --gutter: clamp(20px, 4.5vw, 72px); --gap: clamp(48px, 6vw, 88px);
-  /* Type scale of the Sonnat design system (sonnat.design/foundation/typography): 14 16 18 20 24 32 48 */
-  --small: .875rem; --text: 1rem; --lead: 1.125rem; --sub: 1.25rem; --part: 1.5rem; --h2: 2rem; --h1: 3rem;
+  --gutter: clamp(20px, 4.5vw, 72px); --gap: clamp(44px, 5.4vw, 80px);
+  /* Sizes Persian sites use (Divar, Digikala, Alibaba): 12 14 16 18 20 24 28, and 40 for the hero only */
+  --small: .75rem; --text: .875rem; --lead: 1rem; --sub: 1.125rem; --part: 1.25rem; --h2: 1.5rem; --h1: 1.75rem; --hero: 2.5rem;
 }
 *, ::before, ::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-padding-top: 100px; font: 400 100%/1.8 "Vazirmatn English", Vazirmatn, Tahoma, sans-serif; color: var(--rubber); background: var(--white); -webkit-text-size-adjust: 100%; }
+body { font-size: var(--text); }
 body, h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 img, svg, canvas { display: block; max-width: 100%; }
@@ -42,7 +43,7 @@ p { max-width: 40em; text-wrap: pretty; }
 .skip:focus { top: 12px; }
 .lines { height: 28px; background: linear-gradient(var(--red) 0 4px, transparent 4px 8px, var(--yellow) 8px 12px, transparent 12px 16px, var(--blue) 16px 20px, transparent 20px 24px, var(--green) 24px); }
 
-.btn { display: inline-block; padding: 11px 24px; border: 2px solid var(--deep); border-radius: 8px; background: var(--deep); color: var(--white); font: inherit; font-weight: 700; line-height: 1.7; text-decoration: none; cursor: pointer; }
+.btn { display: inline-block; padding: 9px 22px; border: 2px solid var(--deep); border-radius: 8px; background: var(--deep); color: var(--white); font: inherit; font-weight: 700; line-height: 1.7; text-decoration: none; cursor: pointer; }
 .btn:hover { background: #00527f; border-color: #00527f; }
 .btn.quiet { background: none; border-color: currentColor; color: var(--rubber); }
 .btn.quiet:hover { background: var(--rubber); border-color: var(--rubber); color: var(--white); }
@@ -88,7 +89,7 @@ p { max-width: 40em; text-wrap: pretty; }
 .types button { min-height: 50px; padding: 4px 0; margin-block-end: -2px; border: 0; border-block-end: 6px solid transparent; background: none; font-size: var(--lead); font-weight: 700; cursor: pointer; }
 .types button:hover { border-color: color-mix(in srgb, var(--ink) 45%, transparent); }
 .types button[aria-pressed=true] { border-color: var(--ink); font-weight: 700; }
-.scene-text p { font-size: var(--lead); max-width: 27em; }
+.hero h1 { font-size: var(--hero); }
 .hero[data-tire=otr] .btn { background: var(--rubber); border-color: var(--rubber); }
 .hero[data-tire=truck] .btn { background: var(--white); border-color: var(--white); color: var(--navy); }
 .hero[data-tire=truck] .btn:hover { background: var(--floor); border-color: var(--floor); }
@@ -96,31 +97,48 @@ p { max-width: 40em; text-wrap: pretty; }
 
 
 /* Every tyre photo is the same height and stands on the same line */
-.shot { display: flex; align-items: flex-end; justify-content: center; height: 270px; padding: 24px 16px 26px; overflow: hidden; background: radial-gradient(closest-side, rgb(23 25 27 / .34), transparent) center calc(100% - 14px) / 62% 24px no-repeat var(--floor); }
+.shot { border-radius: 18px; display: flex; align-items: flex-end; justify-content: center; height: 250px; padding: 24px 16px 26px; overflow: hidden; background: radial-gradient(closest-side, rgb(23 25 27 / .34), transparent) center calc(100% - 14px) / 62% 24px no-repeat var(--floor); }
 .shot img { height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: bottom; }
-.kinds .wrap { padding-block: var(--gap); }
-/* Vehicles: the names in large type beside one photo, and one button. Choosing a name rolls a tyre across the photo,
-   and the next vehicle is behind it. */
-.garage { --names: 27%; display: grid; margin-block-start: 28px; }
-.names { grid-area: 1 / 1; z-index: 3; align-self: start; justify-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(4px, 1.4vw, 22px); }
-.names a { display: inline-block; border-block-end: 6px solid transparent; font-size: 1.75rem; font-weight: 700; line-height: 1.5; color: #6b757b; text-decoration: none; white-space: nowrap; }
+.kinds { padding-block: var(--gap); }
+/* Vehicles: a circle of photos with the next one showing at each side. A tyre rolls between them (site.js). */
+.kinds { overflow: hidden; text-align: center; }
+.names { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px clamp(20px, 3vw, 44px); margin-block: 14px 24px; }
+.names a { display: inline-block; padding-block: 6px 4px; border-block-end: 4px solid transparent; font-size: var(--sub); font-weight: 700; color: #646e74; text-decoration: none; white-space: nowrap; }
 .names a:hover { color: var(--rubber); }
-.names a.on { border-color: var(--blue); color: var(--rubber); font-weight: 900; }
-.stage { grid-area: 1 / 1; position: relative; display: grid; overflow: hidden; }
-.ride { grid-area: 1 / 1; position: relative; min-width: 0; visibility: hidden; background: var(--white); }
-.ride.on { visibility: visible; }
-.ride.next { z-index: 1; }
-.stage.wait .ride { visibility: hidden; }
-.ride .btn { position: absolute; inset: auto 0 0 auto; }
-.photo, .track { width: calc(100% - var(--names)); aspect-ratio: 2; }
-.photo { height: auto; margin-inline-start: var(--names); object-fit: cover; background: var(--navy); }
-.track { position: absolute; z-index: 2; inset: 0 auto auto 0; overflow: hidden; pointer-events: none; }
-.roller { position: absolute; top: 0; left: 0; }
+.names a.on { border-color: var(--blue); color: var(--rubber); }
+.slides { --w: clamp(300px, min(60vw, 200svh - 560px), 1000px); position: relative; display: flex; gap: 20px; overflow-x: auto; }
+.ride { position: relative; flex: none; width: var(--w); aspect-ratio: 2; border-radius: 22px; box-shadow: 0 16px 40px -14px rgb(23 25 27 / .45); }
+.ride img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.ride .btn { position: absolute; inset: auto 0 22px; width: max-content; margin-inline: auto; }
+.js .slides { display: grid; justify-content: center; overflow: visible; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+.js .ride { grid-area: 1 / 1; cursor: pointer; }
+.js .ride:not(.on) { z-index: -1; }
+/* The photos behind are faded with white, not made see-through, so the stack stays solid */
+.ride::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--white); opacity: var(--veil, 0); pointer-events: none; }
+/* The way in appears when the photo is pointed at. Without a mouse it stands under the photo, always there. */
+.js .ride .btn { visibility: hidden; opacity: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .js .ride .btn { translate: 0 8px; transition: opacity .2s, translate .2s, visibility .2s; }
+  .js .slides:not(.rolling) .ride.on:is(:hover, :focus-within) .btn { visibility: visible; opacity: 1; translate: 0 0; }
+}
+@media (hover: none), (pointer: coarse) {
+  .js .slides { margin-block-end: 64px; }
+  .js .ride .btn { inset: calc(100% + 18px) 0 auto; }
+  .js .slides:not(.rolling) .ride.on .btn { visibility: visible; opacity: 1; transition: opacity .2s; }
+}
+.slides button { display: none; position: absolute; z-index: 4; inset-block: 0; left: 50%; place-items: center; width: 48px; height: 48px; margin-block: auto; margin-inline: 0; padding: 0; border: 0; border-radius: 50%; background: var(--white); box-shadow: 0 3px 12px rgb(23 25 27 / .28); cursor: pointer; transform: translateX(calc(-50% + var(--arrow, 0px))); }
+.slides [data-go="1"] { transform: translateX(calc(-50% - var(--arrow, 0px))); }
+.js .slides button { display: grid; }
+.slides button:hover { background: var(--floor); }
+.slides button:active { background: #c9d2d7; }
+.slides button::before { content: ""; width: 11px; height: 11px; border: solid; border-width: 2.5px 2.5px 0 0; transform: translateX(-2px) rotate(45deg); }
+.slides [data-go="1"]::before { transform: translateX(2px) rotate(-135deg); }
+.roller { position: absolute; inset: 0; margin: auto; z-index: 5; pointer-events: none; }
 .roller img { width: 100%; height: 100%; }
 .tyre:hover h3, .logos a:hover h3 { color: var(--deep); }
 .tyres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 16px; }
 .tyre { text-decoration: none; }
-.tyre h3 { margin-block-start: 12px; font-size: var(--sub); font-weight: 700; }
+.tyre h3 { margin-block-start: 10px; font-size: var(--lead); font-weight: 700; }
 .tyre p { color: var(--soft); line-height: 1.75; }
 
 /* Map */
@@ -133,11 +151,13 @@ p { max-width: 40em; text-wrap: pretty; }
 .map { width: 100%; height: auto; overflow: visible; }
 .map .land { fill: #d9e1e5; }
 .map pattern path { fill: #cbd4d9; }
+/* A finger-sized area round each point */
+.map .hit { r: max(19px, 12.4px * var(--k, 1)); }
 .map a { cursor: pointer; text-decoration: none; }
 .map .hit { fill: transparent; }
 .map .dot { fill: var(--blue); stroke: var(--white); stroke-width: 2.5; }
 /* --k (set in site.js) is drawing units per screen pixel, so labels stay readable in a small drawing */
-.map text { font-size: max(17px, 13px * var(--k, 1)); font-weight: 700; fill: var(--rubber); direction: rtl; paint-order: stroke; stroke: #d9e1e5; stroke-width: 5px; stroke-linejoin: round; }
+.map text { font-size: calc(13px * var(--k, 1)); font-weight: 700; fill: var(--rubber); direction: rtl; paint-order: stroke; stroke: #d9e1e5; stroke-width: 5px; stroke-linejoin: round; }
 .map a:hover text { fill: var(--blue); }
 .map a[aria-current] .dot { fill: var(--red); r: 10px; }
 .map a[aria-current] text { fill: #b3231a; }
@@ -174,17 +194,17 @@ footer :focus-visible { outline-color: var(--yellow); }
 .facts dd { font-weight: 700; font-size: var(--lead); }
 .feats { margin-block: 18px 28px; }
 .tyre-main h1 small { margin-inline-start: 8px; font-size: var(--sub); font-weight: 400; color: var(--soft); }
-.ask-line a { font-size: var(--lead); }
+.use + .btn { margin-block-start: 20px; }
 .feats li, .tips li { position: relative; padding-inline-start: 24px; padding-block: 3px; }
 .feats li::before, .tips li::before { content: ""; position: absolute; inset-inline-start: 0; top: 1em; width: 12px; height: 4px; background: var(--blue); }
 .crumbs + * { margin: 0; }
 .fit { padding-block-end: var(--gap); }
-.axles { width: 100%; max-width: 860px; margin-block-start: 28px; }
+.axles { width: 100%; max-width: 680px; margin-block-start: 20px; }
 .axles > path { fill: #ccd6db; }
 .axles .glass { fill: #f2f5f7; }
 .axle circle { fill: #7d888e; stroke: var(--white); stroke-width: 4; }
 .axle .hub { fill: var(--white); stroke: none; }
-.axle text { font-size: max(17px, 14px * var(--k, 1)); font-weight: 700; fill: var(--soft); direction: rtl; }
+.axle text { font-size: calc(14px * var(--k, 1)); font-weight: 700; fill: var(--soft); direction: rtl; }
 .axle.on circle:not(.hub) { fill: var(--deep); }
 .axle.on text { font-weight: 700; fill: var(--deep); }
 .near { background: #f2f5f7; }
@@ -205,7 +225,7 @@ footer :focus-visible { outline-color: var(--yellow); }
 .dim select { font-size: var(--sub); font-weight: 700; line-height: 1.4; }
 .dim p { line-height: 1.75; }
 .after-size { margin-block: 18px 24px; color: var(--soft); }
-select, input, textarea { background: var(--white); border: 1px solid #7d888e; border-radius: 6px; padding: 8px 14px; min-height: 48px; }
+select, input, textarea { background: var(--white); border: 1px solid #7d888e; border-radius: 8px; padding: 7px 14px; min-height: 46px; }
 /* Own arrow, so it keeps the same distance from the edge as the text */
 select { appearance: none; width: 100%; cursor: pointer; background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='m1.5 1.5 5.5 5.5 5.5-5.5' fill='none' stroke='%2317191b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat left 18px center; padding-inline: 16px 46px; }
 .size :focus-visible { outline-color: var(--rubber); }
@@ -238,7 +258,7 @@ textarea { font: inherit; resize: vertical; }
 .makers .wrap { padding-block: var(--gap); }
 .logos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-block-start: 32px; }
 .logos a { display: block; text-decoration: none; }
-.plate { display: grid; place-items: center; height: 150px; padding: 16px 22px; border: 1px solid #cdd5d9; }
+.plate { border-radius: 14px; display: grid; place-items: center; height: 150px; padding: 16px 22px; border: 1px solid #cdd5d9; }
 .plate img { max-height: 118px; width: auto; }
 .plate.fenix { background: #1c1b18; border-color: #1c1b18; }
 .plate.conti { background: #f1b350; border-color: #f1b350; }
@@ -258,8 +278,7 @@ textarea { font: inherit; resize: vertical; }
 
 /* Page titles */
 .title { background: var(--floor); }
-.title .wrap { padding-block: 28px 30px; }
-.title p { font-size: var(--lead); }
+.title .wrap { padding-block: 26px 28px; }
 .title p a, .history a, .faq a, .more a, .lane a, .ask-line a, #calc p a, .after a { color: var(--deep); font-weight: 700; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 .crumbs { padding-block: 22px 18px; }
 .title .crumbs { padding-block: 0 8px; }
@@ -271,10 +290,21 @@ textarea { font: inherit; resize: vertical; }
 #pick { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)) 1fr; gap: 16px; align-items: end; margin-block-end: 32px; }
 #pick label { display: block; font-size: var(--small); color: var(--soft); }
 #pick select:disabled { opacity: .5; cursor: default; }
+/* In the list the tyres stand on the page itself, with their names under them */
+#tyres { gap: 44px 16px; text-align: center; }
+#tyres .shot { height: 260px; padding: 0 8px 18px; background: radial-gradient(closest-side, rgb(23 25 27 / .3), transparent) center calc(100% - 6px) / 56% 22px no-repeat; }
+#tyres .shot.plate { border: 0; background: none; }
+#tyres .tyre p { max-width: none; }
+/* Page numbers under the list */
+.pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-block-start: 44px; }
+.pages > * { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding-inline: 12px; border-radius: 8px; font-weight: 700; text-decoration: none; }
+.pages span { color: #646e74; font-weight: 400; }
+.pages a:hover { background: var(--floor); }
+.pages a[aria-current] { background: var(--rubber); color: var(--white); }
 .found { display: flex; justify-content: flex-end; align-items: center; gap: 20px; min-height: 48px; }
 .found p { font-weight: 700; }
 #reset { border: 0; padding: 8px 0; background: none; color: var(--deep); text-decoration: underline; text-underline-offset: 6px; cursor: pointer; }
-.shot.plate { display: grid; height: 270px; background: var(--white); border: 1px solid #cdd5d9; }
+.shot.plate { display: grid; height: 250px; background: var(--white); border: 1px solid #cdd5d9; }
 .shot.plate img { width: min(60%, 260px); height: auto; max-height: none; }
 .tyre-main .shot.plate { height: clamp(260px, 28vw, 400px); padding: 24px; }
 
@@ -355,12 +385,13 @@ dialog .talk-head { flex-wrap: nowrap; }
 .about-top { background: var(--yellow); overflow: hidden; }
 .about-top .wrap { display: grid; grid-template-columns: 6fr 5fr; gap: 24px clamp(28px, 5vw, 80px); align-items: center; }
 .about-top .wrap > div:first-child { padding-block: 48px; }
-.lead { max-width: 28em; margin-block-start: 14px; font-size: var(--sub); }
+.lead { max-width: 32em; margin-block-start: 12px; font-size: var(--lead); line-height: 1.95; }
 .trio { display: flex; justify-content: flex-end; align-items: flex-end; align-self: end; padding-block-start: 36px; }
 .trio img { width: auto; height: clamp(200px, 22vw, 310px); }
 .trio img:nth-child(2) { position: relative; z-index: 1; height: clamp(230px, 26vw, 365px); margin-inline: clamp(-60px, -3.5vw, -24px); }
 .history { display: grid; grid-template-columns: 6fr 5fr; gap: 36px clamp(28px, 5vw, 80px); align-items: center; padding-block: var(--gap); }
 .history h2 { margin-block-end: 14px; font-size: var(--part); }
+.history p { font-size: var(--lead); line-height: 1.95; }
 .history p + p { margin-block-start: 12px; }
 .marks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .marks .plate { height: 120px; }
@@ -397,9 +428,18 @@ footer [aria-current] { color: var(--white); }
   html:not(.js) .top nav > ul { flex-wrap: wrap; }
   .top .call { margin-inline-start: auto; }
   .js .burger { order: 1; }
+  /* Tablets are touched too. Room for a finger: links that stand alone are at least 44px tall */
+  .logo, .top .call { min-height: 44px; }
+  .top .call { align-items: center; }
+  .ways a, .tel a, .crumbs a, .title p a, .ask-line a, .more a, .after a, .history p a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+  .crumbs li { padding-block: 4px; }
+  .big-call { padding-block: 6px; }
+  footer li a { padding-block: 10px; }
+  footer address a { display: inline-block; padding-block: 10px; margin-block: -6px; }
+  footer nav ul { gap: 0 40px; }
+  .found button { min-height: 44px; }
 }
 @media (max-width: 1080px) {
-  .names a { font-size: 1.25rem; border-block-end-width: 5px; }
   .finder { grid-template-columns: 1fr; }
   .finder-side { position: static; max-width: 640px; }
   .tyres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -410,23 +450,10 @@ footer [aria-current] { color: var(--white); }
   .types { gap: 4px 20px; }
 }
 @media (max-width: 859px) {
-  /* The names go above the photo, as many to a line as fit */
-  .garage { --names: 0px; gap: 18px; grid-template-columns: minmax(0, 1fr); }
-  .stage { grid-row: 2; }
-  .names { flex-flow: row wrap; gap: 2px 22px; }
-  .names a { padding-block: 7px 2px; }
-  .ride .btn { position: static; margin-block-start: 18px; }
-  /* Room for a finger: links that stand alone are at least 44px tall */
-  .logo { min-height: 44px; }
-  .ways a, .tel a, .crumbs a { display: inline-block; padding-block: 10px; margin-block: -8px; }
-  .crumbs li { padding-block: 4px; }
-  .big-call { padding-block: 6px; }
-  footer li a { padding-block: 9px; }
-  footer address a { display: inline-block; padding-block: 8px; margin-block: -4px; }
-  footer nav ul { gap: 0 40px; }
-  .found button { min-height: 44px; }
+  /* 16px in fields, or the iPhone zooms in on tap */
+  select, input, textarea, .dim select { font-size: 1rem; }
   html { scroll-padding-top: 80px; }
-  :root { --h2: 1.5rem; --part: 1.25rem; --h1: 2rem; }
+  :root { --sub: 1rem; --part: 1.125rem; --h2: 1.25rem; --h1: 1.375rem; --hero: 1.75rem; }
   .top .wrap { min-height: 66px; gap: 10px; }
   .logo { font-size: 1.5rem; }
   .logo img { width: 42px; }
@@ -436,7 +463,12 @@ footer [aria-current] { color: var(--white); }
   .about-top .wrap > div:first-child { padding-block: 28px 0; }
   .trio { justify-content: center; padding-block-start: 0; }
   .reach .wrap { padding-block: 24px 28px; }
-  .shot, .shot.plate { height: 210px; padding: 18px 12px 22px; background-position: center calc(100% - 11px); }
+  .tyres { row-gap: 28px; }
+  .names { gap: 0 20px; margin-block: 8px 16px; }
+  .names a { padding-block: 9px 3px; font-size: var(--lead); }
+  #tyres { row-gap: 32px; }
+  #tyres .shot { height: 184px; }
+  .shot, .shot.plate { height: 176px; padding: 18px 12px 22px; background-position: center calc(100% - 11px); }
   .tyre-main { padding-block-start: 0; }
   .found { flex-direction: row-reverse; justify-content: space-between; min-height: 0; }
   #calc { order: 0; }
@@ -471,8 +503,17 @@ footer [aria-current] { color: var(--white); }
   .tabs a { flex: 1; padding: 12px 6px; text-align: center; }
 }
 @media (max-width: 599px) {
-  .garage { margin-block-start: 16px; }
+  /* A taller cut for a small screen, each photo kept on its wheel */
+  .slides { --w: 74vw; }
+  .ride { aspect-ratio: 4 / 3; border-radius: 18px; }
+  #ride-truck img { object-position: 22% 50%; }
+  #ride-bus img { object-position: 82% 50%; }
+  #ride-mine img { object-position: 88% 50%; }
+  #ride-car img { object-position: 70% 50%; }
+  .slides button { width: 44px; height: 44px; }
+  .shot { border-radius: 14px; }
   .tyre-main { grid-template-columns: minmax(0, 1fr); }
+  .finder { gap: 20px; padding-block-start: 24px; }
   #pick select { padding-inline: 12px 34px; background-position: left 12px center; }
   .hero { height: auto; }
   .scene[data-scene=truck] { --side: to bottom; }
@@ -485,8 +526,8 @@ footer [aria-current] { color: var(--white); }
   .trio img { height: 46vw; }
   .trio img:nth-child(2) { height: 54vw; }
   .tyres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tyre-main .shot { height: 96vw; padding: 28px 24px 34px; }
-  .tyre-main .shot.plate { height: 56vw; }
+  .tyre-main .shot { height: 72vw; padding: 22px 24px 30px; }
+  .tyre-main .shot.plate { height: 48vw; }
   #pick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block-end: 20px; }
   #f-for, .found { grid-column: 1 / -1; }
   .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-block-start: 16px; }
@@ -496,7 +537,7 @@ footer [aria-current] { color: var(--white); }
   footer .wrap { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .dealer, .search { grid-template-columns: 1fr; }
+  .dealer { grid-template-columns: 1fr; }
   .facts { display: grid; gap: 4px; }
   .facts div { display: grid; grid-template-columns: 5.2rem 1fr; align-items: baseline; }
   .dim { grid-template-columns: 1fr 116px; }
